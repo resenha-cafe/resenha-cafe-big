@@ -1,17 +1,18 @@
 import { MultiAIReview } from '../../domain/multi-ai-review.js';
 
 export function mapMultiAIReview(raw) {
-  if (!raw || typeof raw !== 'object') {
-    return MultiAIReview.empty(raw?.doi || '');
+  // O backend retorna { success: true, review: { doi, title, reviews: [...] } }
+  const reviewData = raw?.review ?? raw;
+  
+  if (!reviewData || typeof reviewData !== 'object') {
+    return MultiAIReview.empty('');
   }
 
   return new MultiAIReview({
-    doi: raw.doi || raw.article_doi || '',
-    level: raw.level || raw.size || '',
-    content: raw.content || raw.review || raw.text || '',
-    model: raw.model || raw.provider || '',
-    confidence: raw.confidence ?? 0,
-    sources: Array.isArray(raw.sources) ? raw.sources : [],
+    doi: reviewData.doi || '',
+    title: reviewData.title || '',
+    generatedAt: reviewData.generatedAt || '',
+    reviews: Array.isArray(reviewData.reviews) ? reviewData.reviews : [],
   });
 }
 

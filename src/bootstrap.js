@@ -21,6 +21,8 @@ import { SearchArticlesUseCase } from "./application/use-cases/search-articles.u
 import { GetArticleUseCase } from "./application/use-cases/get-article.use-case.js";
 import { createProviders } from "./infrastructure/providers/index.js";
 import { routeRequest } from "./routes.js";
+import { ReviewArticleUseCase } from "./application/use-cases/review-article.use-case.js";
+import { MockAIProvider } from "./infrastructure/providers/ai/mock-ai.provider.js";
 
 let globalRuntime = null;
 const logger = console;
@@ -94,8 +96,18 @@ function createGlobalRuntime(env) {
     logger,
   });
 
+  const aiProvider = new
+  MockAIProvider({ logger });
+  const reviewArticle = new
+  ReviewArticleUseCase({ 
+    getArticle, aiProvider, cache, logger,
+  })
+
+
   container.bind("searchArticles", () => searchArticles);
   container.bind("getArticle", () => getArticle);
+  container.bind("reviewArticle", () => 
+    reviewArticle);
 
   return {
     container,

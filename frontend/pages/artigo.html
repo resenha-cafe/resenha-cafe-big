@@ -15,6 +15,22 @@
   <link rel="stylesheet" href="/styles/components/error-state.css">
   <link rel="stylesheet" href="/styles/components/empty-state.css">
 </head>
+<script>
+    window.addEventListener('error', function(e) {
+      document.body.innerHTML = '<div style="color:white; background:red; padding:20px; font-family:sans-serif; font-size:16px; position:fixed; top:0; left:0; right:0; z-index:9999;">' +
+        '<h3>Erro no JavaScript:</h3>' +
+        '<p><b>Mensagem:</b> ' + e.message + '</p>' +
+        '<p><b>Arquivo:</b> ' + e.filename + '</p>' +
+        '<p><b>Linha:</b> ' + e.lineno + '</p>' +
+        '</div>';
+    });
+    window.addEventListener('unhandledrejection', function(e) {
+      document.body.innerHTML = '<div style="color:white; background:red; padding:20px; font-family:sans-serif; font-size:16px; position:fixed; top:0; left:0; right:0; z-index:9999;">' +
+        '<h3>Erro na Promessa:</h3>' +
+        '<p><b>Mensagem:</b> ' + e.reason + '</p>' +
+        '</div>';
+    });
+  </script>
 <body>
   <div id="app">
     <div id="header-root"></div>
@@ -24,6 +40,8 @@
       <section id="article-metadata-root"></section>
       <section id="article-abstract-root"></section>
       <section id="article-references-root"></section>
+      <section id="multi-ai-review-root"></section>
+
 
       <div id="loading-root" hidden></div>
       <div id="error-root" hidden></div>

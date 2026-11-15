@@ -1,32 +1,49 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MultiAIReviewComponent } from '../../../src/components/article/multi-ai-review.js';
-import { MultiAIReview } from '../../../src/domain/multi-ai-review.js';
+import * as service from '../../../src/services/multi-ai-review.service.js';
 
 describe('MultiAIReviewComponent', () => {
   let root;
+  let component;
+
   beforeEach(() => {
     root = document.createElement('div');
-    document.body.appendChild(root);
+    component = new MultiAIReviewComponent({ root, doi: '10.1234/abc' });
+    vi.clearAllMocks();
   });
 
-  it('deve montar e exibir resenha', () => {
-    const review = new MultiAIReview({ doi: '10.1/1', content: 'Resenha completa', model: 'gpt-4', confidence: 0.9 });
-    const component = new MultiAIReviewComponent({ root, review });
+  it('deve montar o botão de gerar', () => {
     component.mount();
-    expect(root.textContent).toContain('Resenha Multi-IA');
-    expect(root.textContent).toContain('Resenha completa');
+    const btn = root.querySelector('.multi-ai-review__btn');
+    expect(btn).not.toBeNull();
+    expect(btn.textContent).toContain('Gerar Resenha Multi-IA');
   });
 
-  it('deve esconder root se não houver conteúdo', () => {
-    const review = new MultiAIReview({ doi: '10.1/1' });
-    const component = new MultiAIReviewComponent({ root, review });
+  it('deve buscar a resenha e renderizar os cards ao clicar', async () => {
+    // Mock do Service
+    vi.spyOn(service.multiAIReviewService, 'getReview').mockResolvedValue({
+      hasReviews: true,
+      averageScore: 8.0,
+      formattedDate: '14/11/2026',
+      reviews: [{ provider: 'OpenAI', model: 'GPT', score: 8, summary: 'Resumo', strengths: [], limitations: [] }]
+    });
+
     component.mount();
-    expect(root.hidden).toBe(true);
+    const btn = root.querySelector('.multi-ai-review__btn');
+    
+    // Clica no botão
+    btn.click();
+    
+    // Espera a promessa resolver
+    await new Promise(process.nextTick);
+
+    const cards = root.querySelectorAll('.ai-card');
+    expect(cards.length).toBe(1);
+    expect(root.textContent).toContain('Média Geral: 8.0');
+    expect(btn.textContent).toContain('Gerar Novamente');
   });
 
   it('deve destruir e limpar o DOM', () => {
-    const review = new MultiAIReview({ doi: '10.1/1', content: 'abc' });
-    const component = new MultiAIReviewComponent({ root, review });
     component.mount();
     component.destroy();
     expect(root.innerHTML).toBe('');

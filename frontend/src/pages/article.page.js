@@ -4,6 +4,7 @@ import { ArticleHeader } from '../components/article/article-header.js';
 import { ArticleMetadata } from '../components/article/article-metadata.js';
 import { ArticleAbstract } from '../components/article/article-abstract.js';
 import { ArticleReferences } from '../components/article/article-references.js';
+import { MultiAIReviewComponent } from '../components/article/multi-ai-review.js';
 import { Loading } from '../components/ui/loading.js';
 import { ErrorState } from '../components/ui/error-state.js';
 import { EmptyState } from '../components/ui/empty-state.js';
@@ -18,6 +19,10 @@ export class ArticlePage {
     this.articleMetadataRoot = document.getElementById('article-metadata-root');
     this.articleAbstractRoot = document.getElementById('article-abstract-root');
     this.articleReferencesRoot = document.getElementById('article-references-root');
+    
+    // NOVO ROOT DO MULTI AI REVIEW
+    this.multiAIReviewRoot = document.getElementById('multi-ai-review-root');
+    
     this.loadingRoot = document.getElementById('loading-root');
     this.errorRoot = document.getElementById('error-root');
     this.emptyRoot = document.getElementById('empty-root');
@@ -28,6 +33,7 @@ export class ArticlePage {
     this.articleMetadata = null;
     this.articleAbstract = null;
     this.articleReferences = null;
+    this.multiAIReview = null;
     this.loadingComponent = null;
     this.errorComponent = null;
     this.emptyComponent = null;
@@ -71,12 +77,25 @@ export class ArticlePage {
   _mountArticleComponents(article) {
     this.articleHeader = new ArticleHeader({ root: this.articleHeaderRoot, article });
     this.articleHeader.mount();
+    
     this.articleMetadata = new ArticleMetadata({ root: this.articleMetadataRoot, article });
     this.articleMetadata.mount();
+    
     this.articleAbstract = new ArticleAbstract({ root: this.articleAbstractRoot, article });
     this.articleAbstract.mount();
+    
     this.articleReferences = new ArticleReferences({ root: this.articleReferencesRoot, article });
     this.articleReferences.mount();
+
+    // Montagem segura do Multi-AI Review
+    if (this.multiAIReviewRoot && article.hasDoi) {
+      try {
+        this.multiAIReview = new MultiAIReviewComponent({ root: this.multiAIReviewRoot, doi: article.doi });
+        this.multiAIReview.mount();
+      } catch (e) {
+        console.warn('Falha ao montar Multi-AI Review:', e);
+      }
+    }
   }
 
   _clearArticleComponents() {
@@ -84,10 +103,14 @@ export class ArticlePage {
     if (this.articleMetadata) { this.articleMetadata.destroy(); this.articleMetadata = null; }
     if (this.articleAbstract) { this.articleAbstract.destroy(); this.articleAbstract = null; }
     if (this.articleReferences) { this.articleReferences.destroy(); this.articleReferences = null; }
-    this.articleHeaderRoot.innerHTML = '';
-    this.articleMetadataRoot.innerHTML = '';
-    this.articleAbstractRoot.innerHTML = '';
-    this.articleReferencesRoot.innerHTML = '';
+    
+    if (this.multiAIReview) { this.multiAIReview.destroy(); this.multiAIReview = null; }
+
+    if (this.articleHeaderRoot) this.articleHeaderRoot.innerHTML = '';
+    if (this.articleMetadataRoot) this.articleMetadataRoot.innerHTML = '';
+    if (this.articleAbstractRoot) this.articleAbstractRoot.innerHTML = '';
+    if (this.articleReferencesRoot) this.articleReferencesRoot.innerHTML = '';
+    if (this.multiAIReviewRoot) this.multiAIReviewRoot.innerHTML = '';
   }
 
   _getDoiFromUrl() {
@@ -96,6 +119,7 @@ export class ArticlePage {
   }
 
   showLoading() {
+    if (!this.loadingRoot) return;
     this.loadingRoot.hidden = false;
     if (this.mainRoot) this.mainRoot.setAttribute('aria-busy', 'true');
     if (this.loadingComponent) this.loadingComponent.destroy();
@@ -104,12 +128,14 @@ export class ArticlePage {
   }
 
   hideLoading() {
+    if (!this.loadingRoot) return;
     this.loadingRoot.hidden = true;
     if (this.mainRoot) this.mainRoot.removeAttribute('aria-busy');
     if (this.loadingComponent) { this.loadingComponent.destroy(); this.loadingComponent = null; }
   }
 
   showError(title, message) {
+    if (!this.errorRoot) return;
     this.errorRoot.hidden = false;
     if (this.errorComponent) this.errorComponent.destroy();
     this.errorComponent = new ErrorState({ root: this.errorRoot, title, message });
@@ -117,11 +143,13 @@ export class ArticlePage {
   }
 
   hideError() {
+    if (!this.errorRoot) return;
     this.errorRoot.hidden = true;
     if (this.errorComponent) { this.errorComponent.destroy(); this.errorComponent = null; }
   }
 
   showEmpty(title, message) {
+    if (!this.emptyRoot) return;
     this.emptyRoot.hidden = false;
     if (this.emptyComponent) this.emptyComponent.destroy();
     this.emptyComponent = new EmptyState({ root: this.emptyRoot, title, message, icon: '📄' });
@@ -129,9 +157,8 @@ export class ArticlePage {
   }
 
   hideEmpty() {
+    if (!this.emptyRoot) return;
     this.emptyRoot.hidden = true;
-    if (typeof document !== 'undefined' && document.getElementById('header-root')) {
-  
-    }
+    if (this.emptyComponent) { this.emptyComponent.destroy(); this.emptyComponent = null; }
   }
 }

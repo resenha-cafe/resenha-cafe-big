@@ -87,7 +87,31 @@ export const routes = [
       });
     },
   },
+
+  {
+    method: "GET",
+    path: "/review",
+    async handler(request, context) {
+      const url = new URL(request.url);
+      const doi = url.searchParams.get("doi");
+
+      try {
+        const validatedDoi = RequestValidator.validateDoi(doi);
+        const useCase = context.get("reviewArticle");
         
+        const result = await useCase.execute(validatedDoi);
+        return Response.ok({ review: result });
+
+      } catch (error) {
+        // Se o artigo não foi encontrado, retorna 404
+        if (error.code === "ARTICLE_NOT_FOUND") {
+          return Response.notFound(error.message);
+        }
+        // Se a IA falhar ou der erro interno, retorna 500
+        return Response.internalError(error.message);
+      }
+    },
+  },
 
   {
     method: "GET",

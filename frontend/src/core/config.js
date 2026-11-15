@@ -47,4 +47,5 @@ export const CONFIG = Object.freeze({
 export const API_ENDPOINTS = Object.freeze({
   SEARCH: "/search",
   ARTICLE: "/article",
+  MULTI_AI_REVIEW: "/review",
 });
