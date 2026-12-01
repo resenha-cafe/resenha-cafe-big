@@ -9,11 +9,11 @@
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
 };
 
-function json(data, status = 200, headers = {}) {
+export function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
@@ -22,7 +22,7 @@ function json(data, status = 200, headers = {}) {
       ...headers,
     },
   });
-}
+} 
 
 export function ok(data, headers = {}) {
   return json({ success: true, ...data }, 200, headers);

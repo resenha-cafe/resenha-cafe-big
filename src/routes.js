@@ -9,7 +9,20 @@
 
 import { RequestValidator, ValidationError } from "./http/request-validator.js";
 import * as Response from "./http/response.js";
+import { withErrors, HttpError } from "./http/http-error.js";
+import { authenticate } from "./http/auth.js";
+import { D1ProjectRepository } from "./infrastructure/repositories/d1-project.repository.js";
+import { SaveProjectUseCase } from "./application/use-cases/save-project.use-case.js";
 
+const projectRepo = (context) => new D1ProjectRepository({ db: context.env.DB });
+
+async function readJson(request) {
+  try {
+    return await request.json();
+  } catch {
+    throw new HttpError(400, "INVALID_JSON", "Corpo da requisição não é um JSON válido");
+  }
+}
 // ============================================================
 // ROTAS
 // ============================================================
@@ -159,6 +172,53 @@ export const routes = [
     },
   },
 
+    {
+    method: "GET",
+    path: "/api/projects",
+    handler: withErrors(async (request, context) => {
+      const user = await authenticate(request, context.env);
+      const projects = await projectRepo(context).list(user.id);
+      return Response.ok({ projects });
+    }),
+  },
+
+  {
+    method: "POST",
+    path: "/api/projects",
+    handler: withErrors(async (request, context) => {
+      const user = await authenticate(request, context.env);
+      const data = RequestValidator.validateProjectCreate(await readJson(request));
+      const project = await projectRepo(context).create({ ownerId: user.id, ...data });
+      return Response.created({ project });
+    }),
+  },
+
+  {
+    method: "GET",
+    path: "/api/projects/:id",
+    handler: withErrors(async (request, context, params) => {
+      const user = await authenticate(request, context.env);
+      const id = RequestValidator.validateId(params.id);
+      const project = await projectRepo(context).findById(id, user.id);
+      if (!project) throw new HttpError(404, "PROJECT_NOT_FOUND", "Projeto não encontrado");
+      return Response.ok({ project });
+    }),
+  },
+
+  {
+    method: "PUT",
+    path: "/api/projects/:id",
+    handler: withErrors(async (request, context, params) => {
+      const user = await authenticate(request, context.env);
+      const id = RequestValidator.validateId(params.id);
+      const body = await readJson(request);
+
+      const useCase = new SaveProjectUseCase({ projectRepository: projectRepo(context) });
+      const result = await useCase.execute({ ownerId: user.id, projectId: id, body });
+      return Response.ok(result);
+    }),
+  },
+
   {
     method: "OPTIONS",
     path: "*",
@@ -172,21 +232,41 @@ export const routes = [
 // ROUTER
 // ============================================================
 
+function matchPath(pattern, pathname) {
+  if (pattern === "*") return {};
+  if (!pattern.includes(":")) return pattern === pathname ? {} : null;
+
+  const p = pattern.split("/");
+  const a = pathname.split("/");
+  if (p.length !== a.length) return null;
+
+  const params = {};
+  try {
+    for (let i = 0; i < p.length; i++) {
+      if (p[i].startsWith(":")) {
+        if (!a[i]) return null;
+        params[p[i].slice(1)] = decodeURIComponent(a[i]);
+      } else if (p[i] !== a[i]) {
+        return null;
+      }
+    }
+  } catch {
+    return null;
+  }
+  return params;
+}
+
 export async function routeRequest(request, context) {
   const url = new URL(request.url);
   const method = request.method;
   const pathname = url.pathname;
 
   for (const route of routes) {
-    const matchesPath = route.path === "*" || route.path === pathname;
+    const params = matchPath(route.path, pathname);
     const matchesMethod = route.method === "*" || route.method === method;
 
-    if (matchesPath && matchesMethod) {
-      try {
-        return await route.handler(request, context);
-      } catch (error) {
-        throw error;
-      }
+    if (params && matchesMethod) {
+      return await route.handler(request, context, params);
     }
   }
 
