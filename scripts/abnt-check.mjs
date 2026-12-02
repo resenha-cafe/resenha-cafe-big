@@ -110,6 +110,12 @@ const ITEMS = [
     id: "fx-vazio", type: "book", title: "Um livro sem editora, local ou data",
     author: [{ family: "Pereira", given: "João" }],
   },
+  {
+    id: "fx-circa", type: "book", title: "Livro com data estimada",
+    author: [{ family: "Ramos", given: "Clara" }],
+    publisher: "Vozes", "publisher-place": "Petrópolis",
+    issued: { "date-parts": [[2015]], circa: true },
+  },
 ];
 
 // Obras reais do seu projeto (o Worker precisa estar rodando)
