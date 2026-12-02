@@ -13,8 +13,11 @@ import { withErrors, HttpError } from "./http/http-error.js";
 import { authenticate } from "./http/auth.js";
 import { D1ProjectRepository } from "./infrastructure/repositories/d1-project.repository.js";
 import { SaveProjectUseCase } from "./application/use-cases/save-project.use-case.js";
+import { D1WorkRepository } from "./infrastructure/repositories/d1-work.repository.js";
+import { ImportWorkUseCase } from "./application/use-cases/import-work.use-case.js";
 
 const projectRepo = (context) => new D1ProjectRepository({ db: context.env.DB });
+const workRepo = (context) => new D1WorkRepository({ db: context.env.DB });
 
 async function readJson(request) {
   try {
@@ -219,6 +222,72 @@ export const routes = [
     }),
   },
 
+  {
+    method: "GET",
+    path: "/api/works",
+    handler: withErrors(async (request, context) => {
+      const user = await authenticate(request, context.env);
+      const works = await workRepo(context).list(user.id);
+      return Response.ok({ works });
+    }),
+  },
+
+  {
+    method: "POST",
+    path: "/api/works",
+    handler: withErrors(async (request, context) => {
+      const user = await authenticate(request, context.env);
+      const data = RequestValidator.validateWorkCreate(await readJson(request));
+      const repo = workRepo(context);
+
+      if (data.csl) {
+        const work = await repo.create({ ownerId: user.id, csl: data.csl });
+        return Response.created({ work, created: true });
+      }
+
+      const useCase = new ImportWorkUseCase({
+        workRepository: repo,
+        getArticle: context.get("getArticle"),
+      });
+      const { work, created } = await useCase.execute({ ownerId: user.id, doi: data.doi });
+      return created ? Response.created({ work, created }) : Response.ok({ work, created });
+    }),
+  },
+
+  {
+    method: "GET",
+    path: "/api/works/:id",
+    handler: withErrors(async (request, context, params) => {
+      const user = await authenticate(request, context.env);
+      const id = RequestValidator.validateId(params.id);
+      const work = await workRepo(context).findById(id, user.id);
+      if (!work) throw new HttpError(404, "WORK_NOT_FOUND", "Obra não encontrada");
+      return Response.ok({ work });
+    }),
+  },
+
+  {
+    method: "PUT",
+    path: "/api/works/:id",
+    handler: withErrors(async (request, context, params) => {
+      const user = await authenticate(request, context.env);
+      const id = RequestValidator.validateId(params.id);
+      const data = RequestValidator.validateWorkUpdate(await readJson(request));
+      const work = await workRepo(context).update({ id, ownerId: user.id, ...data });
+      return Response.ok({ work });
+    }),
+  },
+
+  {
+    method: "DELETE",
+    path: "/api/works/:id",
+    handler: withErrors(async (request, context, params) => {
+      const user = await authenticate(request, context.env);
+      const id = RequestValidator.validateId(params.id);
+      await workRepo(context).remove(id, user.id);
+      return Response.ok({ deleted: true });
+    }),
+  },
   {
     method: "OPTIONS",
     path: "*",
