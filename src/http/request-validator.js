@@ -245,6 +245,14 @@ export class RequestValidator {
 
     return cleaned;
   }
+
+  static validateProjectWorkAdd(body) {
+    const workId = RequestValidator.validateId(body?.workId);
+    if (body?.inReferences !== undefined && typeof body.inReferences !== "boolean") {
+      throw new ValidationError("Invalid project work", ["inReferences must be a boolean"]);
+    }
+    return { workId, inReferences: body?.inReferences ?? true };
+  }
 }
 
 function parseOptionalYear(rawValue, currentYear, errors, fieldName) {

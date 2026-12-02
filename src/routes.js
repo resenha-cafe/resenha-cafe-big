@@ -15,9 +15,11 @@ import { D1ProjectRepository } from "./infrastructure/repositories/d1-project.re
 import { SaveProjectUseCase } from "./application/use-cases/save-project.use-case.js";
 import { D1WorkRepository } from "./infrastructure/repositories/d1-work.repository.js";
 import { ImportWorkUseCase } from "./application/use-cases/import-work.use-case.js";
+import { D1ProjectWorkRepository } from "./infrastructure/repositories/d1-project-work.repository.js";
 
 const projectRepo = (context) => new D1ProjectRepository({ db: context.env.DB });
 const workRepo = (context) => new D1WorkRepository({ db: context.env.DB });
+const projectWorkRepo = (context) => new D1ProjectWorkRepository({ db: context.env.DB });
 
 async function readJson(request) {
   try {
@@ -288,6 +290,46 @@ export const routes = [
       return Response.ok({ deleted: true });
     }),
   },
+  {
+    method: "GET",
+    path: "/api/projects/:id/works",
+    handler: withErrors(async (request, context, params) => {
+      const user = await authenticate(request, context.env);
+      const projectId = RequestValidator.validateId(params.id);
+      const works = await projectWorkRepo(context).list(projectId, user.id);
+      return Response.ok({ works });
+    }),
+  },
+
+  {
+    method: "POST",
+    path: "/api/projects/:id/works",
+    handler: withErrors(async (request, context, params) => {
+      const user = await authenticate(request, context.env);
+      const projectId = RequestValidator.validateId(params.id);
+      const { workId, inReferences } = RequestValidator.validateProjectWorkAdd(await readJson(request));
+
+      const { projectWork, created } = await projectWorkRepo(context).add({
+        projectId, workId, ownerId: user.id, inReferences,
+      });
+      return created
+        ? Response.created({ work: projectWork, created })
+        : Response.ok({ work: projectWork, created });
+    }),
+  },
+
+  {
+    method: "DELETE",
+    path: "/api/projects/:id/works/:workId",
+    handler: withErrors(async (request, context, params) => {
+      const user = await authenticate(request, context.env);
+      const projectId = RequestValidator.validateId(params.id);
+      const workId = RequestValidator.validateId(params.workId);
+      await projectWorkRepo(context).remove({ projectId, workId, ownerId: user.id });
+      return Response.ok({ deleted: true });
+    }),
+  },
+
   {
     method: "OPTIONS",
     path: "*",
