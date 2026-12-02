@@ -26,6 +26,11 @@ export class ImportWorkUseCase {
       throw new HttpError(422, "ARTICLE_INCOMPLETE", error.message);
     }
     if (!csl.DOI) csl.DOI = doi; // garante a unicidade por usuário
+    // ABNT exige "Acesso em" para fontes online: usa a data da importação
+    // data no fuso de Brasília: em UTC, depois das 21h já seria o dia seguinte
+    const [y, m, d] = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" })
+      .format(new Date()).split("-").map(Number);
+    if (!csl.accessed) csl.accessed = { "date-parts": [[y, m, d]] };
 
     try {
       const work = await this.workRepository.create({ ownerId, csl });

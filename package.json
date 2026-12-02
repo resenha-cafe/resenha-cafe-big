@@ -11,6 +11,8 @@
     "logs": "wrangler tail"
   },
   "devDependencies": {
+    "@citation-js/core": "^0.9.0",
+    "@citation-js/plugin-csl": "^0.9.0",
     "@playwright/test": "^1.63.0",
     "jsdom": "^30.0.1",
     "vitest": "^5.0.0",
