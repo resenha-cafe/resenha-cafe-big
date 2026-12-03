@@ -24,20 +24,34 @@ const topics = [
   ["seed-top-trabalho", "trabalho", "Trabalho"],
   ["seed-top-comportamento", "comportamento", "Comportamento"],
   ["seed-top-economia", "economia", "Economia"],
+  ["seed-top-tecnologia", "tecnologia", "Tecnologia"],
+  ["seed-top-politica", "politica", "Política"],
 ];
 
+// pos 1 = capa; 2 a 7 = perguntas menores
 const questions = [
-  { id: "seed-q1", pos: 1, slug: "home-office-reduz-produtividade",
-    title: "O home office reduz produtividade?", topic: "seed-top-trabalho",
-    dek: "Linha fina de teste para a capa.", image: "seed/home-office.jpg",
-    alt: "Pessoa trabalhando com notebook em uma mesa de cozinha" },
-  { id: "seed-q2", pos: 2, slug: "por-que-pessoas-competentes-duvidam-de-si",
+  { pos: 1, slug: "home-office-reduz-produtividade", title: "O home office reduz produtividade?",
+    topic: "seed-top-trabalho", dek: "Linha fina de teste para a capa.",
+    image: "seed/home-office.jpg", alt: "Pessoa trabalhando com notebook em uma mesa de cozinha" },
+  { pos: 2, slug: "por-que-pessoas-competentes-duvidam-de-si",
     title: "Por que pessoas competentes duvidam da própria competência?", topic: "seed-top-comportamento",
     dek: "Linha fina de teste.", image: "seed/duvida.jpg", alt: "Pessoa olhando pela janela, pensativa" },
-  { id: "seed-q3", pos: 3, slug: "tarifas-fortalecem-economias",
-    title: "Tarifas fortalecem economias?", topic: "seed-top-economia",
-    dek: "Linha fina de teste.", image: "seed/porto.jpg", alt: "Contêineres empilhados em um porto" },
-];
+  { pos: 3, slug: "tarifas-fortalecem-economias", title: "Tarifas fortalecem economias?",
+    topic: "seed-top-economia", dek: "Linha fina de teste.",
+    image: "seed/porto.jpg", alt: "Contêineres empilhados em um porto" },
+  { pos: 4, slug: "a-comparacao-destroi-sonhos", title: "A comparação realmente destrói sonhos?",
+    topic: "seed-top-comportamento", dek: "Linha fina de teste.",
+    image: "seed/comparacao.jpg", alt: "Duas pessoas lado a lado olhando seus celulares" },
+  { pos: 5, slug: "o-que-faz-empresas-reterem-talentos",
+    title: "O que faz algumas empresas reterem talentos e outras não?", topic: "seed-top-trabalho",
+    dek: "Linha fina de teste.", image: "seed/equipe.jpg", alt: "Pessoas conversando em um ambiente de trabalho" },
+  { pos: 6, slug: "ia-vai-mudar-o-primeiro-emprego",
+    title: "A inteligência artificial vai mudar o primeiro emprego?", topic: "seed-top-tecnologia",
+    dek: "Linha fina de teste.", image: "seed/ia.jpg", alt: "Mãos digitando em um teclado iluminado" },
+  { pos: 7, slug: "por-que-a-confianca-nas-instituicoes-cai",
+    title: "Por que a confiança nas instituições está caindo?", topic: "seed-top-politica",
+    dek: "Linha fina de teste.", image: "seed/instituicoes.jpg", alt: "Fachada de um prédio público com colunas" },
+].map((x) => ({ ...x, id: `seed-q${x.pos}` }));
 
 const sql = [
   "DELETE FROM question_sources WHERE question_id LIKE 'seed-%';",

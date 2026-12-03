@@ -1,15 +1,17 @@
-/* Resenha & Café: revista. Paleta tirada da logo. Prefixo rc- para não colidir. */
+/* Resenha & Café: revista. Paleta da logo; layout inspirado em revistas digitais. Prefixo rc-. */
 body.rc-revista {
   --rc-tinta: #1f1a16;
-  --rc-papel: #fbf7f1;
+  --rc-papel: #ffffff;
   --rc-creme: #f5e6d3;
   --rc-cafe: #6b4423;
   --rc-madeira: #8b6f47;
   --rc-caramelo: #d4a574;
   --rc-suave: #6b6158;
-  --rc-linha: #e6dccd;
-  --rc-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --rc-linha: #e2d9cc;
+  --rc-titulo: "titling-gothic-fb", "Titling Gothic FB", "Archivo", "Arial Narrow", sans-serif;
+  --rc-display: "adobe-garamond-pro", "Adobe Garamond Pro", "EB Garamond", Garamond, Georgia, serif;
   --rc-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --rc-mono: "IBM Plex Mono", ui-monospace, "Courier New", monospace;
 
   background: var(--rc-papel);
   color: var(--rc-tinta);
@@ -19,72 +21,77 @@ body.rc-revista {
 .rc-revista a { color: inherit; text-decoration: none; }
 .rc-revista :focus-visible { outline: 2px solid var(--rc-cafe); outline-offset: 3px; }
 
-/* ---------- Cabeçalho ---------- */
-.rc-cabecalho {
-  border-bottom: 1px solid var(--rc-tinta);
-  background: var(--rc-papel);
-}
-.rc-faixa {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+/* ---------- Cabeçalho compacto ---------- */
+.rc-cabecalho { position: sticky; top: 0; z-index: 20; background: var(--rc-papel); }
+.rc-topo {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 10px 16px;
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--rc-suave);
-  border-bottom: 1px solid var(--rc-linha);
+  padding: 8px 16px;
 }
+.rc-menu-botao {
+  justify-self: start;
+  display: grid;
+  gap: 5px;
+  width: 40px;
+  height: 40px;
+  place-content: center;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.rc-menu-botao span { display: block; width: 22px; height: 2px; background: var(--rc-tinta); }
+
 .rc-marca {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(8px, 2vw, 18px);
-  padding: clamp(16px, 4vw, 32px) 16px clamp(12px, 3vw, 24px);
+  gap: 10px;
   font-family: var(--rc-display);
-  font-size: clamp(2.4rem, 8vw, 5.2rem);
-  font-weight: 700;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
   line-height: 1;
-  letter-spacing: -0.02em;
   color: var(--rc-tinta);
-}
-.rc-marca-logo {
-  width: clamp(44px, 9vw, 84px);
-  height: auto;
-  flex: none;
-  transform: translateY(-0.06em);
-}
-.rc-nav {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  justify-content: center;
-  gap: 4px 22px;
-  padding: 12px 16px;
-  overflow-x: auto;
   white-space: nowrap;
-  border-top: 3px double var(--rc-tinta);
-  background: var(--rc-papel);
-  font-size: 0.82rem;
-  font-weight: 600;
-  scrollbar-width: none;
 }
-.rc-nav::-webkit-scrollbar { display: none; }
-.rc-nav a:hover { color: var(--rc-cafe); text-decoration: underline; text-underline-offset: 4px; }
-@media (max-width: 760px) { .rc-nav { justify-content: flex-start; } }
+.rc-marca-logo { width: clamp(30px, 6vw, 44px); height: auto; flex: none; }
+
+.rc-acoes { justify-self: end; display: flex; gap: 20px; font-size: 0.9rem; }
+.rc-acao-destaque { color: var(--rc-cafe); font-weight: 600; }
+.rc-acoes a:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 640px) { .rc-acao-secundaria { display: none; } }
+
+.rc-menu-painel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--rc-linha);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.rc-menu-painel[hidden] { display: none; }
+.rc-menu-painel a:hover { color: var(--rc-cafe); }
+
+.rc-faixa {
+  background: var(--rc-caramelo);
+  text-align: center;
+  padding: 12px 16px;
+  font-family: var(--rc-display);
+  font-size: 1rem;
+  line-height: 1.45;
+  border-top: 1px solid var(--rc-linha);
+}
+.rc-faixa p { margin: 0; }
+.rc-faixa-lema { font-style: italic; }
 
 /* ---------- Estrutura ---------- */
-.revista {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 0 16px 48px;
-}
-.rc-secao { padding: 56px 0 8px; scroll-margin-top: 56px; }
-.rc-hero { scroll-margin-top: 56px; }
+.revista { max-width: 1180px; margin: 0 auto; padding: 0 16px 48px; }
+.rc-secao { padding: 48px 0 8px; scroll-margin-top: 140px; }
 .rc-secao-cab {
   display: flex;
   justify-content: space-between;
@@ -93,56 +100,39 @@ body.rc-revista {
   flex-wrap: wrap;
   border-top: 1px solid var(--rc-tinta);
   padding-top: 10px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
+  font-family: var(--rc-mono);
   font-size: 0.75rem;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.rc-secao-num { font-weight: 700; }
+.rc-secao-num { font-weight: 600; }
 .rc-secao-sub { color: var(--rc-suave); font-family: var(--rc-display); font-style: italic; text-transform: none; letter-spacing: 0; font-size: 0.95rem; }
 
-.rc-selo, .rc-tema, .rc-sobretitulo {
+.rc-selo, .rc-sobretitulo {
+  font-family: var(--rc-mono);
   font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   margin: 0 0 10px;
 }
 .rc-selo { color: var(--rc-suave); }
-.rc-selo-edicao { font-weight: 400; }
-.rc-tema, .rc-sobretitulo { color: var(--rc-cafe); }
+.rc-sobretitulo { color: var(--rc-cafe); }
 
 .rc-link {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.9rem;
   color: var(--rc-cafe);
   border-bottom: 2px solid var(--rc-caramelo);
   padding-bottom: 2px;
 }
 .rc-link:hover { border-color: var(--rc-cafe); }
-.rc-botao {
-  display: inline-block;
-  background: var(--rc-cafe);
-  color: var(--rc-creme) !important;
-  font-weight: 700;
-  font-size: 0.9rem;
-  padding: 12px 20px;
-  border-radius: 999px;
-}
-.rc-botao:hover { background: var(--rc-tinta); }
 
 /* ---------- Imagens ---------- */
 .rc-figura { margin: 0; }
 .rc-figura img,
-.rc-imagem-vazia {
-  display: block;
-  width: 100%;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
-  border-radius: 4px;
-}
-.rc-figura--capa img,
-.rc-figura--capa .rc-imagem-vazia { aspect-ratio: 4 / 3; }
+.rc-imagem-vazia { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 .rc-imagem-vazia {
   display: grid;
   place-items: center;
@@ -154,40 +144,73 @@ body.rc-revista {
   font-size: clamp(1.2rem, 3vw, 2rem);
   font-style: italic;
 }
-.rc-credito { font-size: 0.7rem; color: var(--rc-suave); margin-top: 6px; }
+.rc-figura--mini img,
+.rc-figura--mini .rc-imagem-vazia { aspect-ratio: 1; width: 80px; }
+.rc-figura--mini .rc-imagem-vazia span {
+  font-family: var(--rc-mono);
+  font-style: normal;
+  font-size: 0.55rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.rc-credito { font-family: var(--rc-mono); font-size: 0.66rem; color: var(--rc-suave); margin-top: 4px; }
 
-/* ---------- Capa ---------- */
-.rc-hero {
-  display: grid;
-  gap: 28px;
-  padding: 40px 0 16px;
-}
-.rc-hero-titulo {
+/* ---------- Destaque: capa + coluna lateral ---------- */
+.rc-destaque { display: grid; gap: 32px; padding: 24px 0 8px; scroll-margin-top: 140px; }
+.rc-lead-link { display: block; text-align: center; }
+.rc-lead .rc-figura { text-align: left; }
+.rc-lead .rc-selo { margin-top: 18px; }
+.rc-lead-titulo {
   font-family: var(--rc-display);
-  font-size: clamp(2.4rem, 6vw, 4.4rem);
-  font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.02em;
-  margin: 0 0 18px;
+  font-weight: 400;
+  font-size: clamp(2rem, 4.6vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  margin: 0 auto 10px;
+  max-width: 22ch;
 }
-.rc-hero-linha-fina {
+.rc-lead-linha-fina {
   font-family: var(--rc-display);
-  font-size: clamp(1.1rem, 2vw, 1.35rem);
+  font-size: 1.2rem;
   line-height: 1.45;
-  color: var(--rc-suave);
-  margin: 0 0 18px;
-  max-width: 34ch;
+  margin: 0 auto;
+  max-width: 44ch;
 }
-.rc-hero-meta {
-  font-size: 0.78rem;
+.rc-lead-link:hover .rc-lead-titulo,
+.rc-item-link:hover .rc-item-titulo,
+.rc-card-link:hover .rc-card-titulo { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+
+.rc-lista { list-style: none; margin: 0; padding: 0; }
+.rc-item-link {
+  display: grid;
+  grid-template-columns: 1fr 80px;
+  gap: 16px;
+  align-items: start;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rc-linha);
+}
+.rc-item:first-child .rc-item-link { padding-top: 0; }
+.rc-item-titulo {
+  font-family: var(--rc-display);
+  font-weight: 400;
+  font-size: 1.2rem;
+  line-height: 1.35;
+  margin: 0 0 10px;
+}
+.rc-item-tema {
+  font-family: var(--rc-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--rc-suave);
-  white-space: pre-wrap;
-  margin: 0 0 24px;
+  margin: 0;
 }
-@media (min-width: 900px) {
-  .rc-hero { grid-template-columns: 5fr 6fr; align-items: center; gap: 48px; padding-top: 56px; }
+
+@media (min-width: 860px) {
+  .rc-destaque { grid-template-columns: 7fr 5fr; gap: 0; }
+  .rc-destaque--solo { grid-template-columns: 1fr; }
+  .rc-lead { padding-right: 24px; }
+  .rc-lateral { border-left: 1px solid var(--rc-linha); padding-left: 20px; }
 }
 
 /* ---------- 01 / Resenha principal ---------- */
@@ -195,48 +218,28 @@ body.rc-revista {
   display: grid;
   gap: 24px;
   background: var(--rc-creme);
-  border-radius: 6px;
   padding: clamp(24px, 5vw, 48px);
 }
 .rc-resenha-marca {
   font-family: var(--rc-display);
-  font-size: clamp(4rem, 12vw, 8rem);
+  font-size: clamp(4rem, 12vw, 7rem);
   font-style: italic;
+  font-weight: 300;
   line-height: 0.8;
   color: var(--rc-caramelo);
 }
-.rc-resenha-titulo {
-  font-family: var(--rc-display);
-  font-size: clamp(1.6rem, 3.5vw, 2.4rem);
-  line-height: 1.15;
-  margin: 0 0 16px;
-}
-.rc-resenha-paragrafo {
-  font-family: var(--rc-display);
-  font-size: 1.15rem;
-  line-height: 1.65;
-  margin: 0 0 20px;
-  max-width: 62ch;
-}
-@media (min-width: 760px) {
-  .rc-resenha-corpo { grid-template-columns: auto 1fr; gap: 40px; }
-}
+.rc-resenha-titulo { font-family: var(--rc-display); font-weight: 400; font-size: clamp(1.6rem, 3.5vw, 2.3rem); line-height: 1.15; margin: 0 0 16px; }
+.rc-resenha-paragrafo { font-family: var(--rc-display); font-size: 1.15rem; line-height: 1.65; margin: 0 0 20px; max-width: 62ch; }
+@media (min-width: 760px) { .rc-resenha-corpo { grid-template-columns: auto 1fr; gap: 40px; } }
 
-/* ---------- 02 / Outras perguntas ---------- */
+/* ---------- 02 / Mais perguntas (só quando houver mais de 4) ---------- */
 .rc-grade { display: grid; gap: 36px; }
 @media (min-width: 640px) { .rc-grade { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 980px) { .rc-grade { grid-template-columns: repeat(3, 1fr); } }
 .rc-card-link { display: flex; flex-direction: column; gap: 10px; }
-.rc-card .rc-tema { margin: 8px 0 0; }
-.rc-card-titulo {
-  font-family: var(--rc-display);
-  font-size: 1.45rem;
-  line-height: 1.2;
-  margin: 0;
-}
+.rc-card .rc-item-tema { margin-top: 6px; }
+.rc-card-titulo { font-family: var(--rc-display); font-weight: 400; font-size: 1.4rem; line-height: 1.2; margin: 0; }
 .rc-card-linha-fina { color: var(--rc-suave); line-height: 1.5; margin: 0; }
-.rc-card-link:hover .rc-card-titulo,
-.rc-hero-titulo:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 
 /* ---------- 03 / Temas ---------- */
 .rc-temas { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -254,28 +257,76 @@ body.rc-revista {
 .rc-chip:hover { background: var(--rc-tinta); color: var(--rc-papel); }
 
 /* ---------- 04 / Ferramentas ---------- */
-.rc-ferramenta {
-  border: 1px solid var(--rc-linha);
-  border-left: 4px solid var(--rc-cafe);
-  border-radius: 6px;
-  padding: clamp(20px, 4vw, 36px);
-  max-width: 720px;
-}
-.rc-ferramenta-titulo { font-family: var(--rc-display); font-size: 2rem; margin: 0 0 10px; }
+.rc-ferramenta { border: 1px solid var(--rc-linha); border-left: 4px solid var(--rc-cafe); padding: clamp(20px, 4vw, 36px); max-width: 720px; }
+.rc-ferramenta-titulo { font-family: var(--rc-display); font-weight: 400; font-size: 2rem; margin: 0 0 10px; }
 .rc-ferramenta-texto { color: var(--rc-suave); line-height: 1.6; margin: 0 0 18px; }
 
 /* ---------- 05 / Busca ---------- */
-.rc-busca-titulo { font-family: var(--rc-display); font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0 0 8px; }
+.rc-busca-titulo { font-family: var(--rc-display); font-weight: 400; font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0 0 8px; }
 .rc-busca-texto { color: var(--rc-suave); margin: 0 0 24px; }
 
 /* ---------- Colofão ---------- */
-.rc-colofao {
-  margin-top: 72px;
-  padding: 40px 0 8px;
-  border-top: 3px double var(--rc-tinta);
-  text-align: center;
-}
-.rc-marca--pequena { font-size: clamp(1.8rem, 5vw, 2.6rem); padding: 0 0 12px; }
-.rc-marca--pequena .rc-marca-logo { width: clamp(32px, 6vw, 48px); }
+.rc-colofao { margin-top: 72px; padding: 40px 0 8px; border-top: 3px double var(--rc-tinta); text-align: center; }
+.rc-marca--pequena { font-size: clamp(1.5rem, 4vw, 2rem); margin: 0 0 12px; }
+.rc-marca--pequena .rc-marca-logo { width: clamp(28px, 5vw, 36px); }
 .rc-colofao-texto { color: var(--rc-suave); max-width: 46ch; margin: 0 auto 12px; line-height: 1.6; }
 .rc-colofao-lema { font-family: var(--rc-display); font-style: italic; font-size: 1.1rem; margin: 0; }
+
+/* ---------- Ajustes: sem faixa da edição, fundo branco, fileira de 3 ---------- */
+.rc-cabecalho { border-bottom: 1px solid var(--rc-linha); }
+.rc-fileira { margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--rc-linha); }
+.rc-fileira .rc-grade { gap: 28px; }
+@media (min-width: 640px) { .rc-fileira .rc-grade { grid-template-columns: repeat(3, 1fr); } }
+.rc-fileira .rc-card-titulo { font-size: 1.3rem; }
+
+/* ---------- Tipografia: títulos de impacto + texto em Garamond ----------
+   Titling Gothic FB (licença da Monotype): quando comprar o webfont, coloque os .woff2
+   em /assets/fonts e descomente o bloco abaixo, ajustando o nome do arquivo.
+
+@font-face {
+  font-family: "Titling Gothic FB";
+  src: url("/assets/fonts/TitlingGothicFB-CondBold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+*/
+.rc-lead-titulo,
+.rc-item-titulo,
+.rc-card-titulo,
+.rc-resenha-titulo,
+.rc-ferramenta-titulo,
+.rc-busca-titulo,
+.rc-como-titulo,
+.rc-passo-titulo {
+  font-family: var(--rc-titulo);
+  font-weight: 700;
+  font-stretch: 80%;
+  letter-spacing: -0.005em;
+  line-height: 1.02;
+}
+.rc-lead-titulo { font-size: clamp(2.4rem, 5.4vw, 3.6rem); max-width: 18ch; }
+.rc-item-titulo { font-size: 1.35rem; line-height: 1.08; font-weight: 650; }
+.rc-card-titulo,
+.rc-fileira .rc-card-titulo { font-size: 1.5rem; line-height: 1.06; }
+.rc-lead-linha-fina { font-size: 1.3rem; }
+.rc-resenha-paragrafo { font-size: 1.25rem; }
+.rc-marca { font-weight: 500; }
+
+/* ---------- 01 / Como funciona ---------- */
+.rc-como-titulo { font-size: clamp(1.9rem, 4.4vw, 2.8rem); margin: 0 0 28px; max-width: 22ch; }
+.rc-passos { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; }
+@media (min-width: 760px) { .rc-passos { grid-template-columns: repeat(3, 1fr); gap: 36px; } }
+.rc-passo { border-top: 3px solid var(--rc-cafe); padding-top: 14px; }
+.rc-passo-num {
+  font-family: var(--rc-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--rc-cafe);
+  margin: 0 0 8px;
+}
+.rc-passo-titulo { font-size: 1.45rem; margin: 0 0 8px; }
+.rc-passo-texto { font-family: var(--rc-display); font-size: 1.15rem; line-height: 1.5; color: var(--rc-suave); margin: 0; }
+
+.rc-colofao-link { display: inline-block; margin-top: 18px; }

@@ -7,10 +7,11 @@
   <meta name="description" content="Uma revista digital para pessoas curiosas que querem entender o mundo através de evidências.">
   <link rel="icon" type="image/svg+xml" href="/assets/resenha-cafe-logo.svg">
 
-  <!-- Fontes -->
+  <!-- Fontes. Substitutas gratuitas: Archivo (no lugar da Titling Gothic FB) e EB Garamond (no lugar da Adobe Garamond Pro). -->
+  <!-- Adobe Fonts: quando criar o Web Project com a Adobe Garamond Pro, cole o <link> dele aqui. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..700&family=Inter:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Inter:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 
   <!-- Estilos -->
   <link rel="stylesheet" href="/styles/reset.css">
@@ -30,52 +31,45 @@
 </head>
 <body class="rc-revista">
   <div id="app">
-    <!-- Cabeçalho da revista -->
-    <header class="rc-cabecalho">
-      <div class="rc-faixa">
-        <span>Uma revista para pessoas curiosas</span>
-        <span>Ideias, evidências e boas perguntas</span>
-      </div>
-      <a class="rc-marca" href="/pages/revista.html" aria-label="Resenha & Café, página inicial">
-        <span aria-hidden="true">Resenha</span>
-        <img class="rc-marca-logo" src="/assets/resenha-cafe-logo.svg" alt="" width="64" height="64">
-        <span aria-hidden="true">Café</span>
-      </a>
-      <nav class="rc-nav" aria-label="Seções da revista">
-        <a href="#pergunta">A pergunta da semana</a>
-        <a href="#resenha">Resenha</a>
-        <a href="#outras">Perguntas</a>
-        <a href="#temas">Temas</a>
-        <a href="#ferramentas">Ferramentas</a>
-        <a href="#busca">Buscar</a>
-        <a href="/pages/quem-somos.html">Quem somos</a>
-      </nav>
-    </header>
+    <div id="header-root"></div>
 
     <main class="revista">
-      <!-- Capa, 01 e 02 (carregados da API) -->
+      <!-- Destaque + perguntas da semana (API) -->
       <div id="edition-root" aria-live="polite"></div>
 
-      <!-- 03 / Temas -->
-      <section class="rc-secao" id="temas">
+      <!-- 01 / Como funciona -->
+      <section class="rc-secao" id="como-funciona">
         <div class="rc-secao-cab">
-          <span class="rc-secao-num">03 / Explore por tema</span>
-          <span class="rc-secao-sub">O mundo, por diferentes lentes</span>
+          <span class="rc-secao-num">01 / Como funciona</span>
+          <span class="rc-secao-sub">Curiosidade primeiro, evidências depois</span>
         </div>
-        <div class="rc-temas">
-          <button type="button" class="rc-chip" data-tema="Comportamento humano">Comportamento humano</button>
-          <button type="button" class="rc-chip" data-tema="Economia">Economia</button>
-          <button type="button" class="rc-chip" data-tema="Trabalho">Trabalho</button>
-          <button type="button" class="rc-chip" data-tema="Tecnologia">Tecnologia</button>
-          <button type="button" class="rc-chip" data-tema="Política">Política</button>
-          <button type="button" class="rc-chip" data-tema="Inovação">Inovação</button>
-        </div>
+        <h2 class="rc-como-titulo">Toda semana, uma pergunta. As evidências respondem.</h2>
+        <ol class="rc-passos">
+          <li class="rc-passo">
+            <p class="rc-passo-num">1</p>
+            <h3 class="rc-passo-titulo">Uma pergunta do mundo</h3>
+            <p class="rc-passo-texto">Partimos de perguntas que o noticiário levanta sobre trabalho, economia, comportamento e tecnologia.</p>
+          </li>
+          <li class="rc-passo">
+            <p class="rc-passo-num">2</p>
+            <h3 class="rc-passo-titulo">O que a ciência diz</h3>
+            <p class="rc-passo-texto">Reunimos até três estudos científicos por pergunta. A resenha é rascunhada com ajuda de inteligência artificial e revisada pela nossa equipe antes de ser publicada.</p>
+          </li>
+          <li class="rc-passo">
+            <p class="rc-passo-num">3</p>
+            <h3 class="rc-passo-titulo">Do repertório à prática</h3>
+            <p class="rc-passo-texto">Cada estudo vem com a referência pronta nas normas ABNT. Se ele servir para o seu trabalho, leve para a sua biblioteca e use no TCC Guiado.</p>
+          </li>
+        </ol>
       </section>
 
-      <!-- 04 / Ferramentas -->
+      <!-- 02 / A resenha principal (API) -->
+      <div id="review-root"></div>
+
+      <!-- 03 / Ferramentas -->
       <section class="rc-secao" id="ferramentas">
         <div class="rc-secao-cab">
-          <span class="rc-secao-num">04 / Ferramentas</span>
+          <span class="rc-secao-num">03 / Ferramentas</span>
           <span class="rc-secao-sub">Da curiosidade à prática</span>
         </div>
         <div class="rc-ferramenta">
@@ -86,10 +80,10 @@
         </div>
       </section>
 
-      <!-- 05 / Busca: existe, mas não é a protagonista -->
+      <!-- 04 / Busca: existe, mas não é a protagonista -->
       <section class="rc-secao revista-busca" id="busca" aria-labelledby="busca-titulo">
         <div class="rc-secao-cab">
-          <span class="rc-secao-num">05 / Busca</span>
+          <span class="rc-secao-num">04 / Busca</span>
           <span class="rc-secao-sub">Uma pergunta leva a outra</span>
         </div>
         <h2 id="busca-titulo" class="rc-busca-titulo">O que você quer entender?</h2>
@@ -106,11 +100,12 @@
       <section class="rc-colofao">
         <p class="rc-marca rc-marca--pequena" aria-label="Resenha & Café">
           <span aria-hidden="true">Resenha</span>
-          <img class="rc-marca-logo" src="/assets/resenha-cafe-logo.svg" alt="" width="40" height="40">
+          <img class="rc-marca-logo" src="/assets/resenha-cafe-logo.svg" alt="" width="36" height="36">
           <span aria-hidden="true">Café</span>
         </p>
         <p class="rc-colofao-texto">Uma revista digital para pessoas curiosas que querem entender o mundo através de evidências.</p>
         <p class="rc-colofao-lema">Curiosidade primeiro.<br>Evidências para ir mais longe.</p>
+        <a class="rc-link rc-colofao-link" href="/pages/quem-somos.html">Conheça o nosso manifesto →</a>
       </section>
     </main>
 

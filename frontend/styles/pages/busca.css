@@ -1,0 +1,46 @@
+/* Página de busca. Prefixo rc- e escopo em body.rc-revista, como o resto da revista. */
+
+/* Filtros recolhidos */
+body.rc-revista .rc-filtros {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e6dccd;
+}
+
+body.rc-revista .rc-filtros > summary {
+  display: inline-block;
+  cursor: pointer;
+  list-style: none;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b4423;
+}
+
+body.rc-revista .rc-filtros > summary::-webkit-details-marker {
+  display: none;
+}
+
+body.rc-revista .rc-filtros > summary::before {
+  content: '+ ';
+}
+
+body.rc-revista .rc-filtros[open] > summary::before {
+  content: '\2212  ';
+}
+
+body.rc-revista .rc-filtros[open] > summary {
+  margin-bottom: 1rem;
+}
+
+body.rc-revista .rc-filtros > summary:focus-visible {
+  outline: 2px solid #d4a574;
+  outline-offset: 3px;
+}
+
+/* Espaço entre o formulário e os resultados */
+body.rc-revista #results-root {
+  margin-top: 2rem;
+}

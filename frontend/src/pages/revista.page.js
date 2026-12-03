@@ -1,16 +1,19 @@
 import { Footer } from '../components/footer.js';
+import { SiteHeader } from '../components/revista/site-header.js';
 import { SearchForm } from '../components/search/search-form.js';
 import { ResultsList } from '../components/search/results-list.js';
 import { Loading } from '../components/ui/loading.js';
 import { EmptyState } from '../components/ui/empty-state.js';
 import { ErrorState } from '../components/ui/error-state.js';
 import { EditionView } from '../components/revista/edition-view.js';
+import { formatIsoWeek } from '../utils/iso-week.js';
 import { searchService } from '../services/search.service.js';
 import { editorialService } from '../services/editorial.service.js';
 import { LibraryService } from '../services/library/library.service.js';
 
 export class RevistaPage {
   constructor() {
+    this.headerRoot = document.getElementById('header-root');
     this.footerRoot = document.getElementById('footer-root');
     this.editionRoot = document.getElementById('edition-root');
     this.searchFormRoot = document.getElementById('search-form-root');
@@ -21,10 +24,11 @@ export class RevistaPage {
 
     this._assertRoots();
 
+    this.header = new SiteHeader({ root: this.headerRoot });
     this.footer = new Footer({ root: this.footerRoot });
     this.searchForm = new SearchForm({
       root: this.searchFormRoot,
-      onSubmit: (query) => this.handleSearch(query),
+      onSubmit: (query) => this.goToSearch(query),
     });
 
     this.libraryService = new LibraryService();
@@ -59,9 +63,15 @@ export class RevistaPage {
   }
 
   mount() {
+    this.header.mount();
     this.footer.mount();
     this.searchForm.mount();
     this.resultsList.mount();
+
+    // na home a busca só leva à página de resultados: os filtros ficam lá
+    this.searchFormRoot
+      .querySelectorAll('.search-form__filters, .search-form__limit')
+      .forEach((node) => { node.hidden = true; });
 
     this.loadingRoot.hidden = true;
     this.errorRoot.hidden = true;
@@ -84,7 +94,11 @@ export class RevistaPage {
         : null;
 
       loading.destroy();
-      this.editionComponent = new EditionView({ root: this.editionRoot, data: { ...latest, coverQuestion } });
+      this.editionComponent = new EditionView({
+        root: this.editionRoot,
+        reviewRoot: document.getElementById('review-root'),
+        data: { ...latest, coverQuestion },
+      });
       this.editionComponent.mount();
 
       // links como /revista.html#outras: rola depois que as seções existem
@@ -99,6 +113,15 @@ export class RevistaPage {
       });
       state.mount();
     }
+  }
+
+  // ---------- Cabeçalho: faixa da edição e menu ----------
+
+  setEditionBand(edition) {
+    const band = document.getElementById('rc-faixa-edicao');
+    if (!band || !edition) return;
+    const week = formatIsoWeek(edition.week);
+    band.textContent = `Edição nº ${edition.number}${week ? ` · ${week}` : ''}`;
   }
 
   // ---------- Temas: levam à busca com o tema preenchido ----------
@@ -119,6 +142,11 @@ export class RevistaPage {
   }
 
   // ---------- Busca ----------
+
+  goToSearch(searchQuery) {
+    if (!searchQuery?.isValid) return;
+    window.location.assign(`/pages/busca.html?${new URLSearchParams(searchQuery.toQueryParams())}`);
+  }
 
   async handleSearch(searchQuery) {
     const requestId = ++this.searchRequestId;

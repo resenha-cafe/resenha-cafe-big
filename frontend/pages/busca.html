@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Busca — Resenha & Café</title>
+  <meta name="description" content="Busque artigos científicos por palavra, tema ou pergunta.">
+  <link rel="icon" type="image/svg+xml" href="/assets/resenha-cafe-logo.svg">
+
+  <!-- Fontes. Substitutas gratuitas: Archivo (no lugar da Titling Gothic FB) e EB Garamond (no lugar da Adobe Garamond Pro). -->
+  <!-- Adobe Fonts: quando criar o Web Project com a Adobe Garamond Pro, cole o <link> dele aqui. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Inter:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="/styles/reset.css">
+  <link rel="stylesheet" href="/styles/variables.css">
+  <link rel="stylesheet" href="/styles/layout.css">
+  <link rel="stylesheet" href="/styles/main.css">
+  <link rel="stylesheet" href="/styles/components/footer.css">
+  <link rel="stylesheet" href="/styles/components/search-box.css">
+  <link rel="stylesheet" href="/styles/components/filters.css">
+  <link rel="stylesheet" href="/styles/components/search-form.css">
+  <link rel="stylesheet" href="/styles/components/article-card.css">
+  <link rel="stylesheet" href="/styles/components/loading.css">
+  <link rel="stylesheet" href="/styles/components/empty-state.css">
+  <link rel="stylesheet" href="/styles/components/error-state.css">
+  <link rel="stylesheet" href="/styles/pages/revista.css">
+  <link rel="stylesheet" href="/styles/pages/revista-edicao.css">
+  <link rel="stylesheet" href="/styles/pages/busca.css">
+</head>
+<body class="rc-revista">
+  <div id="app">
+    <div id="header-root"></div>
+
+    <main class="revista">
+      <section class="rc-secao revista-busca" aria-labelledby="busca-titulo">
+        <div class="rc-secao-cab">
+          <span class="rc-secao-num">Busca</span>
+          <span class="rc-secao-sub">Uma pergunta leva a outra</span>
+        </div>
+        <h1 id="busca-titulo" class="rc-busca-titulo">O que você quer entender?</h1>
+        <p id="busca-resumo" class="rc-busca-texto">Comece por uma palavra, um tema ou uma pergunta.</p>
+
+        <div id="search-form-root"></div>
+        <div id="loading-root" hidden></div>
+        <div id="error-root" hidden></div>
+        <div id="results-root"></div>
+        <div id="empty-root" hidden></div>
+      </section>
+    </main>
+
+    <div id="footer-root"></div>
+  </div>
+
+  <script type="module" src="/src/pages/busca.bootstrap.js"></script>
+</body>
+</html>

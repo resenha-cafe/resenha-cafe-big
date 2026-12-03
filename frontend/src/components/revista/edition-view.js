@@ -1,10 +1,10 @@
 /**
- * Edição da semana: capa, resenha principal e outras perguntas.
+ * Edição da semana: destaque (capa + coluna lateral), resenha principal e,
+ * se houver mais de LATERAL_MAX perguntas, uma grade com as restantes.
  * Monta o DOM com createElement/textContent: nada da API vira HTML.
  */
-import { formatIsoWeek } from "../../utils/iso-week.js";
-
 const QUESTION_PAGE = "/pages/pergunta.html";
+const LATERAL_MAX = 3;
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -35,6 +35,7 @@ function figure(image, topic, variant) {
     ? el("img", {
         src: image.url,
         alt: image.alt || "",
+        title: variant === "mini" ? image.credit : null,
         loading: variant === "capa" ? "eager" : "lazy",
         decoding: "async",
       })
@@ -43,11 +44,12 @@ function figure(image, topic, variant) {
         { class: "rc-imagem-vazia", role: "img", "aria-label": image?.alt || "Imagem ainda não disponível" },
         el("span", { "aria-hidden": "true" }, topic?.name || "Resenha & Café")
       );
+  const showCredit = variant !== "mini" && image?.credit;
   return el(
     "figure",
     { class: `rc-figura rc-figura--${variant}` },
     media,
-    image?.credit ? el("figcaption", { class: "rc-credito" }, image.credit) : null
+    showCredit ? el("figcaption", { class: "rc-credito" }, image.credit) : null
   );
 }
 
@@ -60,21 +62,51 @@ function sectionHead(number, label, sub) {
   );
 }
 
-function hero(cover, edition) {
-  const week = formatIsoWeek(edition.week);
+function lead(cover) {
+  return el(
+    "article",
+    { class: "rc-lead" },
+    el(
+      "a",
+      { class: "rc-lead-link", href: questionHref(cover.slug) },
+      figure(cover.image, cover.topic, "capa"),
+      el("p", { class: "rc-selo" }, "A grande pergunta da semana"),
+      el("h1", { class: "rc-lead-titulo" }, cover.title),
+      cover.dek ? el("p", { class: "rc-lead-linha-fina" }, cover.dek) : null
+    )
+  );
+}
+
+function sideItem(story) {
+  return el(
+    "li",
+    { class: "rc-item" },
+    el(
+      "a",
+      { class: "rc-item-link", href: questionHref(story.slug) },
+      el(
+        "div",
+        { class: "rc-item-texto" },
+        el("h2", { class: "rc-item-titulo" }, story.title),
+        story.topic ? el("p", { class: "rc-item-tema" }, story.topic.name) : null
+      ),
+      figure(story.image, story.topic, "mini")
+    )
+  );
+}
+
+function featured(cover, sideStories) {
   return el(
     "section",
-    { class: "rc-hero", id: "pergunta" },
-    el(
-      "div",
-      { class: "rc-hero-texto" },
-      el("p", { class: "rc-selo" }, "A grande pergunta da semana", el("span", { class: "rc-selo-edicao" }, ` · Edição nº ${edition.number}`)),
-      el("h1", { class: "rc-hero-titulo" }, cover.title),
-      cover.dek ? el("p", { class: "rc-hero-linha-fina" }, cover.dek) : null,
-      el("p", { class: "rc-hero-meta" }, [cover.topic?.name, week].filter(Boolean).join("   /   ")),
-      el("a", { class: "rc-botao", href: questionHref(cover.slug) }, "Ler a resenha →")
-    ),
-    figure(cover.image, cover.topic, "capa")
+    { class: `rc-destaque${sideStories.length ? "" : " rc-destaque--solo"}`, id: "pergunta" },
+    cover ? lead(cover) : null,
+    sideStories.length
+      ? el(
+          "aside",
+          { class: "rc-lateral", id: "outras", "aria-label": "Outras perguntas da semana" },
+          el("ul", { class: "rc-lista" }, sideStories.map(sideItem))
+        )
+      : null
   );
 }
 
@@ -83,7 +115,7 @@ function mainReview(cover, coverQuestion) {
   return el(
     "section",
     { class: "rc-secao rc-resenha", id: "resenha" },
-    sectionHead("01", "A resenha principal", "Um jeito de olhar"),
+    sectionHead("02", "A resenha principal", "Um jeito de olhar"),
     el(
       "div",
       { class: "rc-resenha-corpo" },
@@ -108,41 +140,48 @@ function storyCard(story) {
       "a",
       { class: "rc-card-link", href: questionHref(story.slug) },
       figure(story.image, story.topic, "card"),
-      story.topic ? el("p", { class: "rc-tema" }, story.topic.name) : null,
+      story.topic ? el("p", { class: "rc-item-tema" }, story.topic.name) : null,
       el("h3", { class: "rc-card-titulo" }, story.title),
       story.dek ? el("p", { class: "rc-card-linha-fina" }, story.dek) : null
     )
   );
 }
 
-function otherQuestions(stories) {
+function moreQuestions(stories) {
   return el(
     "section",
-    { class: "rc-secao", id: "outras" },
-    sectionHead("02", "Outras perguntas da semana", "Para continuar pensando"),
+    { class: "rc-fileira", id: "mais-perguntas", "aria-label": "Mais perguntas da semana" },
     el("div", { class: "rc-grade" }, stories.map(storyCard))
   );
 }
 
 export class EditionView {
   /** @param {{root: HTMLElement, data: {edition, cover, stories, coverQuestion}}} options */
-  constructor({ root, data }) {
+  constructor({ root, reviewRoot = null, data }) {
     this.root = root;
+    this.reviewRoot = reviewRoot;
     this.data = data;
   }
 
   mount() {
-    const { edition, cover, stories = [], coverQuestion = null } = this.data;
-    this.root.replaceChildren(
-      ...[
-        cover ? hero(cover, edition) : null,
-        cover ? mainReview(cover, coverQuestion) : null,
-        stories.length ? otherQuestions(stories) : null,
-      ].filter(Boolean)
-    );
+    const { cover, stories = [], coverQuestion = null } = this.data;
+    const side = stories.slice(0, LATERAL_MAX);
+    const rest = stories.slice(LATERAL_MAX);
+    const front = [
+      cover || side.length ? featured(cover, side) : null,
+      rest.length ? moreQuestions(rest) : null,
+    ].filter(Boolean);
+    const review = cover ? [mainReview(cover, coverQuestion)] : [];
+    if (this.reviewRoot) {
+      this.root.replaceChildren(...front);
+      this.reviewRoot.replaceChildren(...review);
+    } else {
+      this.root.replaceChildren(...front, ...review);
+    }
   }
 
   destroy() {
     this.root.replaceChildren();
+    this.reviewRoot?.replaceChildren();
   }
 }
