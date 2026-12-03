@@ -1,0 +1,13 @@
+<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M20 35C20 32 22 30 25 30H65C68 30 70 32 70 35V60C70 68 63 75 55 75H35C27 75 20 68 20 60V35Z" fill="#6B4423"/>
+  <path d="M70 40H75C78 40 80 42 80 45V50C80 53 78 55 75 55H70" stroke="#6B4423" stroke-width="3" stroke-linecap="round"/>
+  <rect x="30" y="15" width="30" height="35" rx="2" fill="#F5E6D3"/>
+  <line x1="35" y1="22" x2="55" y2="22" stroke="#8B6F47" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="35" y1="27" x2="55" y2="27" stroke="#8B6F47" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="35" y1="32" x2="50" y2="32" stroke="#8B6F47" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="35" y1="37" x2="55" y2="37" stroke="#8B6F47" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="35" y1="42" x2="48" y2="42" stroke="#8B6F47" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M35 22C35 22 37 18 37 16C37 14 35 12 35 12" stroke="#D4A574" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+  <path d="M45 20C45 20 47 16 47 14C47 12 45 10 45 10" stroke="#D4A574" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+  <path d="M55 22C55 22 57 18 57 16C57 14 55 12 55 12" stroke="#D4A574" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+</svg>

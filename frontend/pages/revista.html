@@ -3,14 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Revista | Resenha & Café</title>
+  <title>Resenha & Café — perguntas para entender o mundo</title>
+  <meta name="description" content="Uma revista digital para pessoas curiosas que querem entender o mundo através de evidências.">
+  <link rel="icon" type="image/svg+xml" href="/assets/resenha-cafe-logo.svg">
+
+  <!-- Fontes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..700&family=Inter:wght@400;600;700&display=swap">
 
   <!-- Estilos -->
   <link rel="stylesheet" href="/styles/reset.css">
   <link rel="stylesheet" href="/styles/variables.css">
   <link rel="stylesheet" href="/styles/layout.css">
   <link rel="stylesheet" href="/styles/main.css">
-  <link rel="stylesheet" href="/styles/components/header.css">
   <link rel="stylesheet" href="/styles/components/footer.css">
   <link rel="stylesheet" href="/styles/components/search-box.css">
   <link rel="stylesheet" href="/styles/components/filters.css">
@@ -20,37 +26,97 @@
   <link rel="stylesheet" href="/styles/components/empty-state.css">
   <link rel="stylesheet" href="/styles/components/error-state.css">
   <link rel="stylesheet" href="/styles/pages/revista.css">
+  <link rel="stylesheet" href="/styles/pages/revista-edicao.css">
 </head>
-<body>
+<body class="rc-revista">
   <div id="app">
-    <!-- Header -->
-    <div id="header-root"></div>
+    <!-- Cabeçalho da revista -->
+    <header class="rc-cabecalho">
+      <div class="rc-faixa">
+        <span>Uma revista para pessoas curiosas</span>
+        <span>Ideias, evidências e boas perguntas</span>
+      </div>
+      <a class="rc-marca" href="/pages/revista.html" aria-label="Resenha & Café, página inicial">
+        <span aria-hidden="true">Resenha</span>
+        <img class="rc-marca-logo" src="/assets/resenha-cafe-logo.svg" alt="" width="64" height="64">
+        <span aria-hidden="true">Café</span>
+      </a>
+      <nav class="rc-nav" aria-label="Seções da revista">
+        <a href="#pergunta">A pergunta da semana</a>
+        <a href="#resenha">Resenha</a>
+        <a href="#outras">Perguntas</a>
+        <a href="#temas">Temas</a>
+        <a href="#ferramentas">Ferramentas</a>
+        <a href="#busca">Buscar</a>
+        <a href="/pages/quem-somos.html">Quem somos</a>
+      </nav>
+    </header>
 
-    <!-- Conteúdo principal -->
     <main class="revista">
-      <h1>Revista Científica</h1>
+      <!-- Capa, 01 e 02 (carregados da API) -->
+      <div id="edition-root" aria-live="polite"></div>
 
-      <!-- Formulário de busca -->
-      <div id="search-form-root"></div>
+      <!-- 03 / Temas -->
+      <section class="rc-secao" id="temas">
+        <div class="rc-secao-cab">
+          <span class="rc-secao-num">03 / Explore por tema</span>
+          <span class="rc-secao-sub">O mundo, por diferentes lentes</span>
+        </div>
+        <div class="rc-temas">
+          <button type="button" class="rc-chip" data-tema="Comportamento humano">Comportamento humano</button>
+          <button type="button" class="rc-chip" data-tema="Economia">Economia</button>
+          <button type="button" class="rc-chip" data-tema="Trabalho">Trabalho</button>
+          <button type="button" class="rc-chip" data-tema="Tecnologia">Tecnologia</button>
+          <button type="button" class="rc-chip" data-tema="Política">Política</button>
+          <button type="button" class="rc-chip" data-tema="Inovação">Inovação</button>
+        </div>
+      </section>
 
-      <!-- Indicador de carregamento (oculto por padrão) -->
-      <div id="loading-root" hidden></div>
+      <!-- 04 / Ferramentas -->
+      <section class="rc-secao" id="ferramentas">
+        <div class="rc-secao-cab">
+          <span class="rc-secao-num">04 / Ferramentas</span>
+          <span class="rc-secao-sub">Da curiosidade à prática</span>
+        </div>
+        <div class="rc-ferramenta">
+          <p class="rc-sobretitulo">Para aprofundar</p>
+          <h2 class="rc-ferramenta-titulo">TCC Guiado</h2>
+          <p class="rc-ferramenta-texto">Uma ferramenta para apoiar tarefas acadêmicas, ao lado de uma revista feita para ampliar repertório.</p>
+          <a class="rc-link" href="#busca">Continuar explorando →</a>
+        </div>
+      </section>
 
-      <!-- Mensagens de erro (oculto por padrão) -->
-      <div id="error-root" hidden></div>
+      <!-- 05 / Busca: existe, mas não é a protagonista -->
+      <section class="rc-secao revista-busca" id="busca" aria-labelledby="busca-titulo">
+        <div class="rc-secao-cab">
+          <span class="rc-secao-num">05 / Busca</span>
+          <span class="rc-secao-sub">Uma pergunta leva a outra</span>
+        </div>
+        <h2 id="busca-titulo" class="rc-busca-titulo">O que você quer entender?</h2>
+        <p class="rc-busca-texto">Comece por uma palavra, um tema ou uma pergunta.</p>
 
-      <!-- Lista de resultados -->
-      <div id="results-root"></div>
+        <div id="search-form-root"></div>
+        <div id="loading-root" hidden></div>
+        <div id="error-root" hidden></div>
+        <div id="results-root"></div>
+        <div id="empty-root" hidden></div>
+      </section>
 
-      <!-- Estado vazio (oculto por padrão) -->
-      <div id="empty-root" hidden></div>
+      <!-- Colofão -->
+      <section class="rc-colofao">
+        <p class="rc-marca rc-marca--pequena" aria-label="Resenha & Café">
+          <span aria-hidden="true">Resenha</span>
+          <img class="rc-marca-logo" src="/assets/resenha-cafe-logo.svg" alt="" width="40" height="40">
+          <span aria-hidden="true">Café</span>
+        </p>
+        <p class="rc-colofao-texto">Uma revista digital para pessoas curiosas que querem entender o mundo através de evidências.</p>
+        <p class="rc-colofao-lema">Curiosidade primeiro.<br>Evidências para ir mais longe.</p>
+      </section>
     </main>
 
-    <!-- Footer -->
     <div id="footer-root"></div>
   </div>
 
-  <!-- Script principal da página -->
   <script type="module" src="/src/pages/revista.bootstrap.js"></script>
 </body>
 </html>

@@ -1,17 +1,18 @@
-import { Header } from '../components/header.js';
 import { Footer } from '../components/footer.js';
 import { SearchForm } from '../components/search/search-form.js';
 import { ResultsList } from '../components/search/results-list.js';
 import { Loading } from '../components/ui/loading.js';
 import { EmptyState } from '../components/ui/empty-state.js';
 import { ErrorState } from '../components/ui/error-state.js';
+import { EditionView } from '../components/revista/edition-view.js';
 import { searchService } from '../services/search.service.js';
+import { editorialService } from '../services/editorial.service.js';
 import { LibraryService } from '../services/library/library.service.js';
 
 export class RevistaPage {
   constructor() {
-    this.headerRoot = document.getElementById('header-root');
     this.footerRoot = document.getElementById('footer-root');
+    this.editionRoot = document.getElementById('edition-root');
     this.searchFormRoot = document.getElementById('search-form-root');
     this.resultsRoot = document.getElementById('results-root');
     this.loadingRoot = document.getElementById('loading-root');
@@ -20,7 +21,6 @@ export class RevistaPage {
 
     this._assertRoots();
 
-    this.header = new Header({ root: this.headerRoot });
     this.footer = new Footer({ root: this.footerRoot });
     this.searchForm = new SearchForm({
       root: this.searchFormRoot,
@@ -34,6 +34,7 @@ export class RevistaPage {
       libraryService: this.libraryService,
     });
 
+    this.editionComponent = null;
     this.loadingComponent = null;
     this.emptyComponent = null;
     this.errorComponent = null;
@@ -42,8 +43,8 @@ export class RevistaPage {
 
   _assertRoots() {
     const roots = {
-      headerRoot: this.headerRoot,
       footerRoot: this.footerRoot,
+      editionRoot: this.editionRoot,
       searchFormRoot: this.searchFormRoot,
       resultsRoot: this.resultsRoot,
       loadingRoot: this.loadingRoot,
@@ -58,7 +59,6 @@ export class RevistaPage {
   }
 
   mount() {
-    this.header.mount();
     this.footer.mount();
     this.searchForm.mount();
     this.resultsList.mount();
@@ -66,7 +66,59 @@ export class RevistaPage {
     this.loadingRoot.hidden = true;
     this.errorRoot.hidden = true;
     this.emptyRoot.hidden = true;
+
+    this.bindTopics();
+    this.loadEdition();
   }
+
+  // ---------- Edição da semana ----------
+
+  async loadEdition() {
+    const loading = new Loading({ root: this.editionRoot });
+    loading.mount();
+    try {
+      const latest = await editorialService.latestEdition();
+      // a resenha de capa alimenta a seção "01 / A resenha principal"; se falhar, a página segue sem o trecho
+      const coverQuestion = latest.cover
+        ? await editorialService.question(latest.cover.slug).then((r) => r.question).catch(() => null)
+        : null;
+
+      loading.destroy();
+      this.editionComponent = new EditionView({ root: this.editionRoot, data: { ...latest, coverQuestion } });
+      this.editionComponent.mount();
+
+      // links como /revista.html#outras: rola depois que as seções existem
+      if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    } catch (error) {
+      loading.destroy();
+      const semEdicao = error.code === 'EDITION_NOT_FOUND';
+      const state = new ErrorState({
+        root: this.editionRoot,
+        title: semEdicao ? 'A primeira edição está a caminho' : 'Não foi possível carregar a edição',
+        message: semEdicao ? 'Enquanto isso, você pode buscar evidências abaixo.' : (error.message || 'Tente novamente em instantes.'),
+      });
+      state.mount();
+    }
+  }
+
+  // ---------- Temas: levam à busca com o tema preenchido ----------
+
+  bindTopics() {
+    document.querySelectorAll('[data-tema]').forEach((button) => {
+      button.addEventListener('click', () => this.searchTopic(button.dataset.tema));
+    });
+  }
+
+  searchTopic(topic) {
+    document.getElementById('busca')?.scrollIntoView({ behavior: 'smooth' });
+    const input = this.searchFormRoot.querySelector('input[type="search"], input[type="text"], input:not([type])');
+    if (!input) return;
+    input.value = topic;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.focus({ preventScroll: true });
+  }
+
+  // ---------- Busca ----------
 
   async handleSearch(searchQuery) {
     const requestId = ++this.searchRequestId;
