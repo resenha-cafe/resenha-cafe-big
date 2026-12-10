@@ -26,7 +26,7 @@ Para os artigos da busca (conteúdo **automático, não revisado**, nunca chamad
 
 - **Pílula gratuita** na página do artigo: 4 rótulos curtos (*o que o estudo perguntou, o que encontrou, o principal limite, para quem serve*). Gerada uma vez por DOI e guardada em cache.
 - **Leitura completa** sob clique, em 3 blocos: **o que encontrou**, **como usar no seu trabalho**, **citação pronta**. Destinada a assinantes (login e assinatura ainda não existem; hoje está aberta).
-- Sempre declarar a **base** ("Baseada no resumo do artigo") e o aviso "Gerada automaticamente, não revisada pela equipe". **Sem resumo disponível, não se gera leitura** (`NO_ABSTRACT`).
+- Sempre declarar a **base** ("Baseada no resumo do artigo") e o aviso "Gerada automaticamente, não revisada pela equipe". **Sem resumo disponível, não se gera leitura** (`NO_ABSTRACT`). **Origem do resumo (decidido em 10/12/2026):** vem do provider; o OpenAlex entrega índice invertido, que é reconstruído em texto (`src/utils/openalex-abstract.js`). No lookup por DOI, se o registro escolhido não tiver resumo, completa-se com o de outro provider (o mais longo). Se nenhum tiver, é `NO_ABSTRACT` (correto, não é bug; ex.: `10.1038/nature14539`, sem resumo no OpenAlex nem no Crossref). Nunca inventar nem deduzir resumo a partir do título.
 - Hipótese de negócio do usuário: o que leva a pagar é o **combo TCC Guiado (ou qualquer documento com formatação ABNT) + referências geradas + a leitura**, não o resumo em si. Ainda **não validada**; sugerido medir interesse (botão com lista de espera) e conversar com 5 a 10 estudantes antes de gastar com IA real.
 - **Segunda rodada (não feita):** ficha de leitura (fichamento) exportável, anexa ao projeto e à obra, **não** inserida no texto do trabalho (se o orientador pedir, entra como apêndice); comparação entre modelos (onde concordam e discordam; concordância é sinal, não prova); leitura ligada à pergunta de pesquisa do projeto.
 
@@ -72,10 +72,12 @@ domain/                       entities/, csl/author-name.js, csl/to-csl-json.js 
                               cite-key.js, citation-extractor.js, citation-text.js (citação autor-data sem IA)
 infrastructure/providers/     OpenAlex, CrossRef, SemanticScholar, EuropePMC, SciELO, CORE; ai/mock-ai.provider.js (id "mock")
 infrastructure/repositories/  d1-project, d1-work, d1-project-work, d1-editorial
-core/                         container, orchestrator, planner, registry, resolver, ranker, cache
+core/                         container, orchestrator, planner, registry, resolver, ranker, cache,
+                              abstract-fallback.js (completeAbstract: completa o resumo do registro escolhido)
+utils/                        openalex-abstract.js (reconstructAbstract: índice invertido -> texto), clean-html, ...
 migrations/                   0001_init.sql, 0002_editorial.sql
 scripts/                      smoke-works.sh, smoke-project-works.sh, smoke-editorial.sh, seed-editorial.mjs, abnt-check.mjs
-tests/                        csl, cite-key, citation-text, article-reading
+tests/                        csl, cite-key, citation-text, article-reading, openalex-abstract, abstract-fallback
 csl/                          abnt-ufrgs.csl (adotado, modificado), abnt-base.csl, abnt-pucpr.csl, locales-pt-BR.xml
 ```
 
@@ -164,7 +166,7 @@ Erros: 400 `INVALID_DOI`, 404 `ARTICLE_NOT_FOUND`, 422 `NO_ABSTRACT`. Cache por 
 
 ## 7. Testes
 
-- Worker (raiz): `npx vitest run`. `csl` (6), `cite-key` (3), `citation-text` (6), `article-reading` (7: cache, provedor na chave, `NO_ABSTRACT`, `ARTICLE_NOT_FOUND`, `INVALID_DOI`).
+- Worker (raiz): `npx vitest run`. `csl` (6), `cite-key` (3), `citation-text` (6), `article-reading` (7: cache, provedor na chave, `NO_ABSTRACT`, `ARTICLE_NOT_FOUND`, `INVALID_DOI`), `openalex-abstract` (5: reconstrução, posições inválidas, símbolos como `<`, mapper), `abstract-fallback` (4). **Total do Worker em 10/12: 8 arquivos, 63 testes passando.**
 - Frontend: `cd frontend && npx vitest run` → 20 arquivos, 75 testes passando no `c866be7`.
 - Smoke (com `wrangler dev`): `scripts/smoke-works.sh`, `smoke-project-works.sh` (dependem do estado do banco), `smoke-editorial.sh` (regras da 0002, limpa os próprios dados).
 - `node scripts/seed-editorial.mjs`: **edição de teste nº 1 (2026-W49)** com capa + 6 perguntas (ids `seed-*`, textos `[Texto de teste]`).
@@ -200,42 +202,49 @@ Home (`pages/revista.html`), ordem: cabeçalho compacto (☰ | marca "Resenha [x
 
 ## 10. Em andamento
 
-### 10.1 Leitura Multi-IA v1: escrita, falta confirmar e commitar
+### 10.1 Leitura Multi-IA v1: commitada (`31f93b6`)
 
-Arquivos novos entregues e testados (13 testes novos passaram): `src/domain/citation-text.js`, `src/application/use-cases/article-reading.use-case.js`, `tests/citation-text.test.js`, `tests/article-reading.test.js`, `frontend/src/services/reading.service.js`, `frontend/src/components/article/reading-block.js`, `frontend/styles/components/reading-block.css`; `mock-ai.provider.js` reescrito (métodos antigos intactos + `id`, `generatePill`, `generateReading`, que só reaproveitam frases do resumo e marcam `[Demonstração]`).
+Entregue e testado: `citation-text.js`, `article-reading.use-case.js`, rotas `/api/reading/pill` e `/api/reading/full`, `reading.service.js`, `reading-block.js`, `reading-block.css`, `mock-ai.provider.js` (demonstração) e a ligação em `bootstrap.js`, `routes.js`, `article.page.js` e `artigo.html`. **(confirmar)** com `git show --stat 31f93b6` que todos os arquivos de ligação entraram no commit.
 
-**Scripts de ligação entregues na mesma rodada (confirmar com `git status` que rodaram):** `src/reading-routes.js` (novo), `bootstrap.js` (import + `container.bind("articleReading")`), `routes.js` (import + `routes.push(...readingRoutes)`), `article.page.js` (troca `MultiAIReviewComponent` por `ReadingBlock`, mantendo o root `multi-ai-review-root`), `artigo.html` (fontes + `reading-block.css`).
+### 10.2 Resumo dos artigos: corrigido em 10/12/2026 (falta commitar)
 
-Verificar e commitar:
+**Problema:** a Leitura dependia do resumo e quase sempre dava `NO_ABSTRACT`. Medição: OpenAlex com **0 resumos em 17** resultados; Crossref com 3 de 3.
+
+**Causas (duas):**
+1. `ArticleMapper.#extractAbstract` só lia `abstract` e `abstractText`; o OpenAlex entrega `abstract_inverted_index` (palavra -> posições), então o resumo era sempre `null`.
+2. No `executeDoiLookup`, o caminho normal escolhia **um** registro (`mappedResults.find(r => r.authors.length > 0) || mappedResults[0]`, na prática o OpenAlex) e descartava os demais. O `resolver.mergeArticles` só rodava no fallback (quando nada era mapeado), então o resumo do Crossref se perdia.
+
+**Correção:**
+- `src/utils/openalex-abstract.js` reconstrói o texto; `article.mapper.js` usa isso como último recurso em `#extractAbstract`. O texto reconstruído **não** passa por `cleanHtml` (trechos como "p < 0,05" seriam apagados como tags).
+- `src/core/abstract-fallback.js` (`completeAbstract`) é chamado no `executeDoiLookup` depois de escolher o registro: se ele não tem resumo, copia o mais longo dos outros registros mapeados.
+
+**Validado:** busca com 20 de 20 resultados com resumo (antes 0 de 17 no OpenAlex); DOI de controle da PLOS com resumo; `10.1038/nature14539` segue sem resumo porque **nenhum provider o tem** (comportamento correto).
+
+**Para commitar:**
 
 ```bash
-git status --short
+git status --short     # esperado: 2 modificados (article.mapper.js, orchestrator.js) e 4 novos (abstract-fallback.js, openalex-abstract.js e os 2 testes)
 npx vitest run 2>&1 | grep -E 'Test Files|Tests |FAIL'
-(cd frontend && npx vitest run 2>&1 | grep -E 'Test Files|Tests |FAIL')
-# com o wrangler dev rodando:
-curl -s "http://localhost:8787/api/reading/pill?doi=10.1038/nature14539"      # 200 demo, ou 422 NO_ABSTRACT
-curl -s -X POST -H 'Content-Type: application/json' -d '{"doi":"10.1038/nature14539"}' http://localhost:8787/api/reading/full
-
-git add src/domain/citation-text.js src/application/use-cases/article-reading.use-case.js src/reading-routes.js \
-  src/routes.js src/bootstrap.js src/infrastructure/providers/ai/mock-ai.provider.js \
-  tests/citation-text.test.js tests/article-reading.test.js \
-  frontend/src/services/reading.service.js frontend/src/components/article/reading-block.js \
-  frontend/styles/components/reading-block.css frontend/src/pages/article.page.js frontend/pages/artigo.html
-git commit -m "Leitura Multi-IA v1: pílula gratuita + leitura completa (demonstração), cache por DOI e citação autor-data"
+git add src/utils/openalex-abstract.js src/core/abstract-fallback.js \
+  src/application/mappers/article.mapper.js src/core/orchestrator.js \
+  tests/openalex-abstract.test.js tests/abstract-fallback.test.js HANDOFF.md
+git commit -m "Resumo: reconstrói abstract_inverted_index do OpenAlex e completa o resumo no lookup por DOI"
 git push
 ```
 
-### 10.2 Restyle da página do artigo (pendente)
+**Limites conhecidos:** nos cards da busca não há complemento entre providers (cada resultado vem de um só); artigos sem resumo em nenhum provider continuam com `NO_ABSTRACT`.
+
+### 10.3 Restyle da página do artigo (pendente)
 
 `artigo.html` e `article.page.js` ainda usam o cabeçalho antigo (`components/header.js`, `#header-root`) e o visual antigo (barra marrom, fundo amarelo). Falta: `SiteHeader`, fundo branco, tipografia da revista (Archivo/EB Garamond) e link "← Voltar à busca". **Cuidado:** uma tentativa anterior (10/12) quebrou 6 testes de `frontend/tests/unit/pages/article.page.test.js` ao trocar o cabeçalho; **ler esse teste antes de mexer** (`sed -n '1,80p'`). Removeu-se também o script de depuração do `artigo.html` que trocava a página inteira por uma caixa vermelha (estava fora do `<head>`); decidir se fica fora.
 
-### 10.3 Depois
+### 10.4 Depois
 
 Conferir visualmente `busca.html` (print) e `revista.html`; `pergunta.html` com botão "usar no meu TCC" (seção 11).
 
 ## 11. Pendências e roadmap
 
-1. Seção 10 (confirmar/commitar a Leitura, restyle do artigo).
+1. Seção 10: commitar a correção do resumo (10.2) e fazer o restyle do artigo (10.3).
 2. **Medir interesse antes da IA real:** botão "Gerar leitura completa" registrando cliques/lista de espera; conversar com 5 a 10 estudantes sobre o que pagariam.
 3. **IA real** no lugar do `MockAIProvider` (pílula e leitura): declarar a base (resumo × texto completo quando houver acesso aberto), criar o `CACHE_KV`, medir custo por DOI. Pipeline semanal da revista (rascunho → `ai_draft_json`), medir a taxa de correção (rascunho × revisado) antes de aliviar a revisão; `summary_claims` para conferir afirmações.
 4. **`pages/pergunta.html`**: resenha em 4 parágrafos corridos, evidências com referência ABNT e botão **"usar no meu TCC"** (copia a obra editorial para a biblioteca com `origin_question_id`).
@@ -258,6 +267,10 @@ Conferir visualmente `busca.html` (print) e `revista.html`; `pergunta.html` com 
 - Duas gerações simultâneas do mesmo DOI não são deduplicadas (ambas chamam a IA antes do cache).
 - Smoke tests antigos dependem do estado do banco; o de obra manual cria um Severino duplicado a cada rodada.
 - `about.page.js` vazio (sobra).
+- **Cache de DOI antigo:** artigos consultados antes da correção do resumo podem estar em cache com `abstract: null` até o cache expirar; reiniciar o `wrangler dev` limpa o local, e em produção **(confirmar o TTL de `article:doi`)**.
+- **Merge só no fallback:** o `executeDoiLookup` ainda escolhe um registro e só completa o `abstract`; os outros campos (ex.: `journal`, `citations`) não são combinados entre providers. O `manualMerge` do resolver existe e poderia ser usado.
+- **Cards da busca sem complemento de resumo:** se o provider do resultado não tiver resumo, o card fica sem ele; a Leitura então depende do lookup por DOI.
+- Resumos de alguns editores (ex.: Nature) não existem em nenhum provider aberto; considerar fonte de texto completo em acesso aberto no futuro (item 3 do roadmap).
 
 ## 13. Como retomar o ambiente
 
@@ -290,7 +303,7 @@ python3 -m http.server 5500 -d frontend     # abrir a porta 5500 em /pages/revis
 
 **Qual API o frontend usa** (`frontend/src/core/config.js`): em `localhost` usa `http://localhost:8787`; no Codespaces troca a porta da URL por `8787`; em outros lugares usa produção (`resenha-cafe-search.wy30032000.workers.dev`, que **não tem** as rotas novas ainda). Forçar com `?api=<url>`; `?api=prod` volta ao padrão. Nos testes do Vitest usa sempre produção.
 
-**Git:** branch `feat/api-projects-works`. Commits: `c866be7` busca em página própria e SiteHeader; `dc01a54` homepage editorial com logo; `223527f` rotas públicas da revista + seed; `64529b2` migration 0002; `d0d319f` HANDOFF da validação ABNT. **Nada do trabalho de 10/12 (Leitura v1, restyle do artigo) está commitado ainda.**
+**Git:** branch `feat/api-projects-works`. Commits: `c866be7` busca em página própria e SiteHeader; `dc01a54` homepage editorial com logo; `223527f` rotas públicas da revista + seed; `64529b2` migration 0002; `d0d319f` HANDOFF da validação ABNT. Depois: `31f93b6` Leitura Multi-IA v1; `a254280` atualização do HANDOFF (HEAD no início da sessão de 10/12 à noite). **Não commitado ainda:** correção do resumo (10.2) e restyle do artigo **(confirmar o estado deste último com `git status` e `git stash list`)**.
 
 ## 14. Dicas de colaboração (para o próximo chat)
 
@@ -299,5 +312,6 @@ python3 -m http.server 5500 -d frontend     # abrir a porta 5500 em /pages/revis
 - Nunca usar marcadores como `<ID>` ou `<DB>` dentro de comandos: o bash interpreta como redirecionamento. Usar valores reais.
 - Cada etapa é testada com `curl` ou script e o resultado é colado de volta no chat; para a interface, mando prints.
 - Rodar tudo com `npx wrangler ...` (não está instalado globalmente).
+- Ao procurar código com `grep`, usar `-i` e variações de caixa: o método dos providers é `getByDOI` (não `getByDoi`), e uma busca sem `-i` deu falso negativo em 10/12.
 - Arquivos baixados do chat: arrastar para a **raiz** do projeto no explorador do Codespaces e conferir com `ls HANDOFF.md` (já caiu dentro de `scripts/` uma vez).
 - O limite de uso do chat pode acabar sem aviso: pedir o HANDOFF atualizado a cada marco (funcionalidade pronta ou commit importante).
