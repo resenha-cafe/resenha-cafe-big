@@ -1,6 +1,7 @@
 import { Article } from "../../domain/entities/article.js";
 import { AuthorMapper } from "./author.mapper.js";
 import { cleanHtml } from "../../utils/clean-html.js";
+import { reconstructAbstract } from "../../utils/openalex-abstract.js";
 
 export class ArticleMapper {
   static toDomain(data, source = null) {
@@ -36,6 +37,9 @@ export class ArticleMapper {
     if (typeof data.abstractText === "string" && data.abstractText.length > 0) {
       return cleanHtml(data.abstractText);
     }
+    // OpenAlex: resumo vem como índice invertido
+    const rebuilt = reconstructAbstract(data.abstract_inverted_index);
+    if (rebuilt) return rebuilt;
     return null;
   }
 

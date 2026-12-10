@@ -1,3 +1,4 @@
+import { completeAbstract } from "./abstract-fallback.js";
 import { Planner } from "./planner.js";
 import { Registry } from "./registry.js";
 import { Resolver } from "./resolver.js";
@@ -169,7 +170,8 @@ export class Orchestrator {
         .filter(Boolean);
 
       if (mappedResults.length > 0) {
-        const best = mappedResults.find(r => r.authors && r.authors.length > 0) || mappedResults[0];
+        const preferred = mappedResults.find(r => r.authors && r.authors.length > 0) || mappedResults[0];
+        const best = completeAbstract(preferred, mappedResults);
 
         if (useCache && this.cache) {
           const cacheKey = this.cache.generateKey("article", { doi });
