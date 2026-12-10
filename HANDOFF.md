@@ -206,7 +206,7 @@ Home (`pages/revista.html`), ordem: cabeçalho compacto (☰ | marca "Resenha [x
 
 Entregue e testado: `citation-text.js`, `article-reading.use-case.js`, rotas `/api/reading/pill` e `/api/reading/full`, `reading.service.js`, `reading-block.js`, `reading-block.css`, `mock-ai.provider.js` (demonstração) e a ligação em `bootstrap.js`, `routes.js`, `article.page.js` e `artigo.html`. **(confirmar)** com `git show --stat 31f93b6` que todos os arquivos de ligação entraram no commit.
 
-### 10.2 Resumo dos artigos: corrigido em 10/12/2026 (falta commitar)
+### 10.2 Resumo dos artigos: corrigido em 10/12/2026 (commitado, `c2500a1`)
 
 **Problema:** a Leitura dependia do resumo e quase sempre dava `NO_ABSTRACT`. Medição: OpenAlex com **0 resumos em 17** resultados; Crossref com 3 de 3.
 
@@ -220,18 +220,6 @@ Entregue e testado: `citation-text.js`, `article-reading.use-case.js`, rotas `/a
 
 **Validado:** busca com 20 de 20 resultados com resumo (antes 0 de 17 no OpenAlex); DOI de controle da PLOS com resumo; `10.1038/nature14539` segue sem resumo porque **nenhum provider o tem** (comportamento correto).
 
-**Para commitar:**
-
-```bash
-git status --short     # esperado: 2 modificados (article.mapper.js, orchestrator.js) e 4 novos (abstract-fallback.js, openalex-abstract.js e os 2 testes)
-npx vitest run 2>&1 | grep -E 'Test Files|Tests |FAIL'
-git add src/utils/openalex-abstract.js src/core/abstract-fallback.js \
-  src/application/mappers/article.mapper.js src/core/orchestrator.js \
-  tests/openalex-abstract.test.js tests/abstract-fallback.test.js HANDOFF.md
-git commit -m "Resumo: reconstrói abstract_inverted_index do OpenAlex e completa o resumo no lookup por DOI"
-git push
-```
-
 **Limites conhecidos:** nos cards da busca não há complemento entre providers (cada resultado vem de um só); artigos sem resumo em nenhum provider continuam com `NO_ABSTRACT`.
 
 ### 10.3 Restyle da página do artigo (pendente)
@@ -244,7 +232,7 @@ Conferir visualmente `busca.html` (print) e `revista.html`; `pergunta.html` com 
 
 ## 11. Pendências e roadmap
 
-1. Seção 10: commitar a correção do resumo (10.2) e fazer o restyle do artigo (10.3).
+1. Seção 10: restyle da página do artigo (10.3).
 2. **Medir interesse antes da IA real:** botão "Gerar leitura completa" registrando cliques/lista de espera; conversar com 5 a 10 estudantes sobre o que pagariam.
 3. **IA real** no lugar do `MockAIProvider` (pílula e leitura): declarar a base (resumo × texto completo quando houver acesso aberto), criar o `CACHE_KV`, medir custo por DOI. Pipeline semanal da revista (rascunho → `ai_draft_json`), medir a taxa de correção (rascunho × revisado) antes de aliviar a revisão; `summary_claims` para conferir afirmações.
 4. **`pages/pergunta.html`**: resenha em 4 parágrafos corridos, evidências com referência ABNT e botão **"usar no meu TCC"** (copia a obra editorial para a biblioteca com `origin_question_id`).
@@ -303,7 +291,7 @@ python3 -m http.server 5500 -d frontend     # abrir a porta 5500 em /pages/revis
 
 **Qual API o frontend usa** (`frontend/src/core/config.js`): em `localhost` usa `http://localhost:8787`; no Codespaces troca a porta da URL por `8787`; em outros lugares usa produção (`resenha-cafe-search.wy30032000.workers.dev`, que **não tem** as rotas novas ainda). Forçar com `?api=<url>`; `?api=prod` volta ao padrão. Nos testes do Vitest usa sempre produção.
 
-**Git:** branch `feat/api-projects-works`. Commits: `c866be7` busca em página própria e SiteHeader; `dc01a54` homepage editorial com logo; `223527f` rotas públicas da revista + seed; `64529b2` migration 0002; `d0d319f` HANDOFF da validação ABNT. Depois: `31f93b6` Leitura Multi-IA v1; `a254280` atualização do HANDOFF (HEAD no início da sessão de 10/12 à noite). **Não commitado ainda:** correção do resumo (10.2) e restyle do artigo **(confirmar o estado deste último com `git status` e `git stash list`)**.
+**Git:** branch `feat/api-projects-works`. Commits: `c866be7` busca em página própria e SiteHeader; `dc01a54` homepage editorial com logo; `223527f` rotas públicas da revista + seed; `64529b2` migration 0002; `d0d319f` HANDOFF da validação ABNT. Depois: `31f93b6` Leitura Multi-IA v1; `a254280` HANDOFF; `c2500a1` correção do resumo; `1da43d9` HANDOFF atualizado. **Não commitado:** restyle do artigo (10.3) **(confirmar com `git status` e `git stash list`)**.
 
 ## 14. Dicas de colaboração (para o próximo chat)
 
