@@ -1,6 +1,8 @@
 export class MockAIProvider {
   constructor({ logger } = {}) {
     this.logger = logger || console;
+    // entra na chave do cache: trocar o mock por IA real não reaproveita conteúdo de demonstração
+    this.id = "mock";
   }
 
   async generateMultiReview(article) {
@@ -39,6 +41,43 @@ export class MockAIProvider {
       generatedAt: new Date().toISOString(),
     };
   }
+
+  // ---------- Pílula e Leitura (demonstração) ----------
+  // Só reaproveita frases do resumo: não inventa conclusões. Tudo sai marcado como demonstração.
+
+  async generatePill(article) {
+    const sentences = splitSentences(article.abstract);
+    return {
+      asked: demo(sentences[0] || "Resumo não disponível."),
+      found: demo(sentences[sentences.length - 1] || "Resumo não disponível."),
+      limit: demo("A IA real vai apontar o principal limite do estudo."),
+      audience: demo("A IA real vai indicar para quem este estudo serve."),
+      models: [],
+      demo: true,
+    };
+  }
+
+  async generateReading(article) {
+    const sentences = splitSentences(article.abstract);
+    return {
+      found: demo(sentences.slice(0, 3).join(" ") || "Resumo não disponível."),
+      useInYourWork: demo(
+        "A IA real vai indicar onde este estudo pode entrar no seu trabalho (fundamentação, discussão) e se apoia ou contradiz o seu tema."
+      ),
+      models: [],
+      demo: true,
+    };
+  }
+}
+
+const demo = (text) => `[Demonstração] ${text}`;
+
+function splitSentences(text) {
+  return String(text || "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .split(/(?<=[.!?])\s+/)
+    .filter(Boolean);
 }
 
 export default MockAIProvider;

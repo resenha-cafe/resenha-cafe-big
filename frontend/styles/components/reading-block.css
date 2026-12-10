@@ -1,0 +1,90 @@
+/* Leitura Multi-IA (pílula + leitura completa). Variáveis --rc-* com valor de reserva:
+   funciona mesmo em páginas que não carregam o CSS da revista. */
+.rc-leitura {
+  --_tinta: var(--rc-tinta, #1f1a16);
+  --_suave: var(--rc-suave, #6b6158);
+  --_cafe: var(--rc-cafe, #6b4423);
+  --_creme: var(--rc-creme, #f5e6d3);
+  --_caramelo: var(--rc-caramelo, #d4a574);
+  --_linha: var(--rc-linha, #e2d9cc);
+  --_titulo: var(--rc-titulo, "Archivo", "Arial Narrow", sans-serif);
+  --_texto: var(--rc-display, "EB Garamond", Georgia, serif);
+  --_mono: var(--rc-mono, ui-monospace, "Courier New", monospace);
+  color: var(--_tinta);
+}
+
+.rc-leitura-titulo {
+  font-family: var(--_mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--_cafe);
+  margin: 0 0 8px;
+}
+.rc-leitura-subtitulo {
+  font-family: var(--_titulo);
+  font-weight: 700;
+  font-stretch: 80%;
+  font-size: 1.7rem;
+  line-height: 1.05;
+  margin: 0 0 12px;
+}
+.rc-leitura-texto,
+.rc-leitura-paragrafo { font-family: var(--_texto); font-size: 1.2rem; line-height: 1.6; margin: 0 0 14px; }
+
+/* pílula */
+.rc-pilula { background: var(--_creme); padding: clamp(18px, 3vw, 28px); margin: 0 0 28px; }
+.rc-pilula-lista { display: grid; gap: 4px 0; margin: 0 0 14px; }
+.rc-pilula-lista dt {
+  font-family: var(--_mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--_suave);
+  margin-top: 10px;
+}
+.rc-pilula-lista dt:first-child { margin-top: 0; }
+.rc-pilula-lista dd { margin: 0; font-family: var(--_texto); font-size: 1.2rem; line-height: 1.5; }
+
+/* leitura completa */
+.rc-leitura-completa { border-top: 1px solid var(--_tinta); padding-top: 18px; }
+.rc-leitura-botao {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--_creme);
+  background: var(--_cafe);
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 22px;
+  cursor: pointer;
+}
+.rc-leitura-botao:hover { background: var(--_tinta); }
+.rc-leitura-botao:disabled { opacity: 0.55; cursor: progress; }
+.rc-leitura-resultado { margin-top: 20px; }
+
+.rc-leitura-bloco { padding: 16px 0; border-top: 1px solid var(--_linha); }
+.rc-leitura-bloco h4 {
+  font-family: var(--_titulo);
+  font-weight: 700;
+  font-stretch: 80%;
+  font-size: 1.3rem;
+  margin: 0 0 6px;
+}
+.rc-citacao {
+  font-family: var(--_mono);
+  font-size: 1rem;
+  background: var(--_creme);
+  display: inline-block;
+  padding: 8px 12px;
+  margin: 4px 0 6px;
+}
+.rc-leitura-nota { font-family: var(--_texto); font-size: 1rem; color: var(--_suave); margin: 0; }
+
+/* avisos: sempre visíveis */
+.rc-leitura-aviso { font-family: var(--_texto); font-size: 1rem; color: var(--_suave); }
+.rc-leitura-aviso p { margin: 0 0 4px; }
+.rc-leitura-demo { font-weight: 700; color: var(--_cafe); }
+.rc-leitura-erro { font-family: var(--_texto); font-size: 1.1rem; color: #8a2b13; margin: 0; }

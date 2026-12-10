@@ -23,6 +23,7 @@ import { createProviders } from "./infrastructure/providers/index.js";
 import { routeRequest } from "./routes.js";
 import { ReviewArticleUseCase } from "./application/use-cases/review-article.use-case.js";
 import { MockAIProvider } from "./infrastructure/providers/ai/mock-ai.provider.js";
+import { ArticleReadingUseCase } from "./application/use-cases/article-reading.use-case.js";
 
 let globalRuntime = null;
 const logger = console;
@@ -108,6 +109,8 @@ function createGlobalRuntime(env) {
   container.bind("getArticle", () => getArticle);
   container.bind("reviewArticle", () => 
     reviewArticle);
+  const articleReading = new ArticleReadingUseCase({ getArticle, aiProvider, cache, logger });
+  container.bind("articleReading", () => articleReading);
 
   return {
     container,

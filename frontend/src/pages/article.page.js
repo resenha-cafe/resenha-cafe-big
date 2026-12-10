@@ -4,7 +4,7 @@ import { ArticleHeader } from '../components/article/article-header.js';
 import { ArticleMetadata } from '../components/article/article-metadata.js';
 import { ArticleAbstract } from '../components/article/article-abstract.js';
 import { ArticleReferences } from '../components/article/article-references.js';
-import { MultiAIReviewComponent } from '../components/article/multi-ai-review.js';
+import { ReadingBlock } from '../components/article/reading-block.js';
 import { Loading } from '../components/ui/loading.js';
 import { ErrorState } from '../components/ui/error-state.js';
 import { EmptyState } from '../components/ui/empty-state.js';
@@ -90,7 +90,7 @@ export class ArticlePage {
     // Montagem segura do Multi-AI Review
     if (this.multiAIReviewRoot && article.hasDoi) {
       try {
-        this.multiAIReview = new MultiAIReviewComponent({ root: this.multiAIReviewRoot, doi: article.doi });
+        this.multiAIReview = new ReadingBlock({ root: this.multiAIReviewRoot, doi: article.doi });
         this.multiAIReview.mount();
       } catch (e) {
         console.warn('Falha ao montar Multi-AI Review:', e);

@@ -17,6 +17,7 @@ import { D1WorkRepository } from "./infrastructure/repositories/d1-work.reposito
 import { ImportWorkUseCase } from "./application/use-cases/import-work.use-case.js";
 import { D1ProjectWorkRepository } from "./infrastructure/repositories/d1-project-work.repository.js";
 import { editorialRoutes } from "./editorial-routes.js";
+import { readingRoutes } from "./reading-routes.js";
 
 const projectRepo = (context) => new D1ProjectRepository({ db: context.env.DB });
 const workRepo = (context) => new D1WorkRepository({ db: context.env.DB });
@@ -387,6 +388,7 @@ export async function routeRequest(request, context) {
 
 // rotas públicas da revista
 routes.push(...editorialRoutes);
+routes.push(...readingRoutes);
 
 export default {
   routeRequest,
