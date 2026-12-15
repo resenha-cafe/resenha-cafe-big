@@ -1,11 +1,11 @@
 # Resenha & Café — Estado do projeto (handoff)
 
-> Atualizado em **14/12/2026 (noite)**. Escrito para retomar o trabalho em outro chat sem perder contexto.
+> Atualizado em **15/12/2026 (10h10)**. Escrito para retomar o trabalho em outro chat sem perder contexto.
 > Tudo que está marcado com **(confirmar)** não foi verificado na conversa e precisa ser checado com `git status`, `git log` ou lendo o arquivo.
 
 ## Prompt sugerido para o novo chat
 
-> Estou desenvolvendo a plataforma Resenha & Café. Anexei o HANDOFF.md com o estado atual. Continue a partir da seção 10 ("Em andamento"). Trabalho no GitHub Codespaces e prefiro receber comandos prontos para o terminal (scripts, heredocs). Eu colo os resultados de volta. Responda em português. Antes de escrever em qualquer arquivo que já exista, confira com `git status` e `ls`.
+> Estou desenvolvendo a plataforma Resenha & Café. Anexei o HANDOFF.md com o estado atual. Continue a partir da seção 10.5 ("Depois") e da pendência de imagens definitivas da 10.4, começando pelo que está marcado como **(confirmar)**. Trabalho no GitHub Codespaces e prefiro receber comandos prontos para o terminal (scripts, heredocs). Eu colo os resultados de volta. Responda em português. Antes de escrever em qualquer arquivo que já exista, confira com `git status` e `ls`.
 
 ---
 
@@ -233,12 +233,20 @@ Correções feitas em 14/12/2026 depois do teste visual no navegador (commitadas
 
 **Falta confirmar no navegador** (recarregando sem cache) e medir o tempo: `time curl -s "http://localhost:8787/article?doi=10.1590/s0034-759020200603" > /dev/null` (se passar de ~5 s, o gargalo é um provider lento: pôr limite de tempo por provider).
 
-### 10.4 Pendências visuais e da busca (a fazer)
+### 10.4 Pendências visuais e da busca (concluída em 15/12/2026; falta só o commit final)
 
-1. **"Acesso aberto: Não" e "Revisado por pares: Não" aparecem como fato, mas são dado ausente** (o mapper do OpenAlex usa `?? false`). Esconder a linha quando o dado for desconhecido; ver `frontend/src/components/article/article-metadata.js`. A SciELO é acesso aberto, então "Não" estava errado.
-2. Na busca, o título "O que você quer entender?" encosta no cabeçalho (falta espaço em cima).
-3. **Filtro de idioma da busca não está filtrando** (a investigar: o parâmetro `language` chega ao adapter do OpenAlex?).
-4. **Fotos do Met Museum nos cards da home** (domínio público, só obras com `isPublicDomain: true`): ver `frontend/src/components/revista/edition-view.js`, perguntas da edição de teste e colunas de imagem da migration 0002 (`image_key`, `alt`, crédito obrigatório). Plano: script lista 4 a 5 candidatas por pergunta, o usuário escolhe, baixa só as escolhidas com legenda e crédito, fallback no gradiente atual, hover discreto (zoom leve, entrada ao rolar, respeitando `prefers-reduced-motion`). O download precisa rodar no Codespaces.
+**1. "Acesso aberto / Revisado por pares: Não" como fato (feito).** `frontend/src/components/article/article-metadata.js`: as duas linhas só aparecem quando o valor é `=== true` ("Sim"); `false`/ausente some. Limitação: artigo realmente fechado também deixa de mostrar "Não". A correção completa é o mapper devolver `null` para "desconhecido" (`src/application/mappers/article.mapper.js`, ~linhas 118, 121, 195, 196, 218, 219, 316; SciELO e Europe PMC já usam `true`) e a entidade `Article` aceitar `null`.
+
+**2. Espaço do título da busca (feito).** Regra `.revista-busca { padding-top: clamp(32px, 6vw, 64px); }` no fim de `frontend/styles/pages/revista-edicao.css`.
+
+**3. Filtro de idioma (feito, commit `7b8d5b1` e anteriores).** Backend e frontend já passavam o `language` corretamente; o problema era o **rótulo de idioma dos provedores, que erra** (artigos em pt/es marcados `en`, comum na SciELO e no OpenAlex). Correção: `src/utils/detect-language.js` (`detectLanguage`, `matchesLanguage`: palavras funcionais + letras e finais típicos como ã, õ, ñ, -ção, -ción; título primeiro, depois até 600 caracteres do resumo, por fim o rótulo do provedor; para `en` sem evidência, o artigo é barrado) ligada em `src/application/use-cases/search-articles.use-case.js` (com `language`: pede o dobro do `limit` ao provedor, filtra e corta no `limit`; chave de cache com `langCheck: 1`). Resultado: `fisioterapia` com `pt` devolve 20/20; com `en` devolve 4 (antes 20 misturados). Suíte do Worker: 9 arquivos, 70 testes. Limite conhecido: títulos curtos sem resumo ficam inconclusivos; para `pt/es/fr/de/it` o rótulo do provedor ainda vale nesse caso. Ideia futura: biblioteca de detecção de idioma.
+
+**4. Imagens nos cards da home (feito com imagens de TESTE).**
+- Sete imagens de teste em `frontend/assets/media/seed/` (`home-office`, `duvida`, `porto`, `comparacao`, `equipe`, `ia`, `instituicoes`, `.jpg`, até 1600 px), **fora do git** (`.git/info/exclude`). O seed já grava `seed/<nome>.jpg` em `image_key` e o crédito "Imagem de teste". Origem e licença das imagens de teste **não foram verificadas** (a de `instituicoes` parece gerada por IA); **não publicar**.
+- `.dev.vars` (na raiz, já ignorado pelo git) contém `MEDIA_BASE_URL=/assets/media`; o repositório monta `image.url = ${MEDIA_BASE_URL}/${image_key}`. **O `wrangler dev` só lê o `.dev.vars` ao subir**: depois de mudar o arquivo, reiniciar (sem a variável, `url` vem `null` e a home mostra o gradiente de fallback com o nome do tema).
+- CSS de recorte/hover/entrada ao rolar (`.rc-figura--capa/--card`, `object-position: 50% 35%`, zoom 1.04 no hover só com mouse, `@keyframes rc-entra` com `animation-timeline: view()`, tudo em `prefers-reduced-motion: no-preference`): **(confirmar)** se está aplicado com `grep -c rc-entra frontend/styles/pages/revista-edicao.css`. Se a seção 02 da home sumir com ele, remover só o bloco `@supports (animation-timeline: view())`.
+- `scripts/met-candidatos.mjs` (folha de contato do Met) existe, mas a API do Met é instável (Imperva; `/search` v1 depreciado, substituto `/v1.1/search`); decisão: escolher as imagens definitivas pelo site do Met (filtro Open Access), baixar manualmente e usar o objectID/URL para montar legenda e crédito.
+- **Falta:** trocar as imagens de teste por obras em domínio público com crédito verificado, `scripts/seed-images.json` com `image`, `alt` e `credit` por pergunta e patch no `scripts/seed-editorial.mjs` (o insert tem `${q(x.image)}, ${q(x.alt)}, 'Imagem de teste',`). A publicação exige alt e crédito.
 
 ### 10.5 Depois
 
@@ -317,4 +325,5 @@ python3 -m http.server 5500 -d frontend     # abrir a porta 5500 em /pages/revis
 - Ao colar comandos longos no terminal, usar o botão de copiar do bloco de código; comandos digitados ou copiados de print vieram com erros de letra.
 - Ao procurar código com `grep`, usar `-i` e variações de caixa: o método dos providers é `getByDOI` (não `getByDoi`), e uma busca sem `-i` deu falso negativo em 10/12.
 - Arquivos baixados do chat: arrastar para a **raiz** do projeto no explorador do Codespaces e conferir com `ls HANDOFF.md` (já caiu dentro de `scripts/` uma vez).
+- `wrangler dev` e `.dev.vars`: a variável só vale após reiniciar o servidor; reiniciar também pode devolver a porta 8787 a "privada" no Codespaces (`gh codespace ports visibility 8787:public -c "$CODESPACE_NAME"`).
 - O limite de uso do chat pode acabar sem aviso: pedir o HANDOFF atualizado a cada marco (funcionalidade pronta ou commit importante).
