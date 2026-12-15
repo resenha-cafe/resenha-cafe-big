@@ -1,0 +1,36 @@
+/* Página do artigo no estilo da revista (body.rc-revista).
+   O espaço sob o cabeçalho fixo vem da classe .revista do <main>. */
+body.rc-revista { background: #fff; }
+
+body.rc-revista main.article-page {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-bottom: 72px;
+}
+
+.rc-voltar {
+  display: inline-block;
+  margin: 0 0 24px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6B4423;
+  text-decoration: none;
+}
+.rc-voltar:hover,
+.rc-voltar:focus-visible { text-decoration: underline; }
+
+body.rc-revista #article-header-root h1 {
+  font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  font-stretch: 80%;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+body.rc-revista #article-abstract-root p {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 1.15rem;
+  line-height: 1.6;
+}

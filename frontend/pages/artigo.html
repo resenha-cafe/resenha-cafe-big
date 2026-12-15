@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Artigo | Resenha & Café</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/resenha-cafe-logo.svg">
 
   <link rel="stylesheet" href="/styles/reset.css">
   <link rel="stylesheet" href="/styles/variables.css">
   <link rel="stylesheet" href="/styles/layout.css">
   <link rel="stylesheet" href="/styles/main.css">
-  <link rel="stylesheet" href="/styles/components/header.css">
   <link rel="stylesheet" href="/styles/components/footer.css">
   <link rel="stylesheet" href="/styles/components/loading.css">
   <link rel="stylesheet" href="/styles/components/error-state.css">
@@ -18,28 +18,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=IBM+Plex+Mono:wght@500;600&display=swap">
   <link rel="stylesheet" href="/styles/components/reading-block.css">
+  <link rel="stylesheet" href="/styles/pages/revista.css">
+  <link rel="stylesheet" href="/styles/pages/revista-edicao.css">
+  <link rel="stylesheet" href="/styles/pages/artigo-revista.css">
 </head>
-<script>
-    window.addEventListener('error', function(e) {
-      document.body.innerHTML = '<div style="color:white; background:red; padding:20px; font-family:sans-serif; font-size:16px; position:fixed; top:0; left:0; right:0; z-index:9999;">' +
-        '<h3>Erro no JavaScript:</h3>' +
-        '<p><b>Mensagem:</b> ' + e.message + '</p>' +
-        '<p><b>Arquivo:</b> ' + e.filename + '</p>' +
-        '<p><b>Linha:</b> ' + e.lineno + '</p>' +
-        '</div>';
-    });
-    window.addEventListener('unhandledrejection', function(e) {
-      document.body.innerHTML = '<div style="color:white; background:red; padding:20px; font-family:sans-serif; font-size:16px; position:fixed; top:0; left:0; right:0; z-index:9999;">' +
-        '<h3>Erro na Promessa:</h3>' +
-        '<p><b>Mensagem:</b> ' + e.reason + '</p>' +
-        '</div>';
-    });
-  </script>
-<body>
+<body class="rc-revista">
   <div id="app">
     <div id="header-root"></div>
 
-    <main class="article-page">
+    <main class="article-page revista">
+      <a class="rc-voltar" href="/pages/busca.html">← Voltar à busca</a>
       <section id="article-header-root"></section>
       <section id="article-metadata-root"></section>
       <section id="article-abstract-root"></section>

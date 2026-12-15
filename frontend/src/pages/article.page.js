@@ -1,4 +1,4 @@
-import { Header } from '../components/header.js';
+import { SiteHeader } from '../components/revista/site-header.js';
 import { Footer } from '../components/footer.js';
 import { ArticleHeader } from '../components/article/article-header.js';
 import { ArticleMetadata } from '../components/article/article-metadata.js';
@@ -27,7 +27,7 @@ export class ArticlePage {
     this.errorRoot = document.getElementById('error-root');
     this.emptyRoot = document.getElementById('empty-root');
 
-    this.header = new Header({ root: this.headerRoot });
+    this.header = new SiteHeader({ root: this.headerRoot });
     this.footer = new Footer({ root: this.footerRoot });
     this.articleHeader = null;
     this.articleMetadata = null;
