@@ -130,20 +130,25 @@ export class Orchestrator {
       const providers = this.registry ? this.registry.getAvailable() : [];
       const results = [];
 
-      for (const provider of providers) {
-        try {
-          const method = provider.getByDOI || provider.getByDoi;
-          if (typeof method === "function") {
+      // Consulta todos os providers ao mesmo tempo (antes era um por vez e os tempos somavam).
+      // O resultado segue a ordem dos providers, então a escolha do "melhor" registro não muda.
+      const settled = await Promise.all(
+        providers.map(async provider => {
+          try {
+            const method = provider.getByDOI || provider.getByDoi;
+            if (typeof method !== "function") return null;
             const result = await method.call(provider, doi);
-            if (result) {
-              results.push({ raw: result, provider: provider.name });
-            }
+            return result ? { raw: result, provider: provider.name } : null;
+          } catch (error) {
+            this.logger.warn("Provider " + provider.name + " DOI lookup failed", {
+              error: error?.message || String(error),
+            });
+            return null;
           }
-        } catch (error) {
-          this.logger.warn("Provider " + provider.name + " DOI lookup failed", {
-            error: error?.message || String(error),
-          });
-        }
+        })
+      );
+      for (const entry of settled) {
+        if (entry) results.push(entry);
       }
 
       if (results.length === 0) {

@@ -1,7 +1,11 @@
 import { Article } from "../../domain/entities/article.js";
 import { AuthorMapper } from "./author.mapper.js";
-import { cleanHtml } from "../../utils/clean-html.js";
+import { cleanHtml as rawCleanHtml } from "../../utils/clean-html.js";
+import { stripAbstractLabel } from "../../utils/abstract-label.js";
 import { reconstructAbstract } from "../../utils/openalex-abstract.js";
+
+// Todo resumo do mapper passa por aqui: limpa o HTML e tira o rótulo "RESUMO"/"ABSTRACT" do começo.
+const cleanHtml = text => stripAbstractLabel(rawCleanHtml(text));
 
 export class ArticleMapper {
   static toDomain(data, source = null) {
@@ -39,7 +43,7 @@ export class ArticleMapper {
     }
     // OpenAlex: resumo vem como índice invertido
     const rebuilt = reconstructAbstract(data.abstract_inverted_index);
-    if (rebuilt) return rebuilt;
+    if (rebuilt) return stripAbstractLabel(rebuilt);
     return null;
   }
 

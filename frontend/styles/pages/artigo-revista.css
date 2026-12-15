@@ -34,3 +34,51 @@ body.rc-revista #article-abstract-root p {
   font-size: 1.15rem;
   line-height: 1.6;
 }
+
+/* ---- Carregando, erro e vazio: ficam no topo, à vista ---- */
+body.rc-revista #loading-root,
+body.rc-revista #error-root,
+body.rc-revista #empty-root { margin: 0 0 32px; }
+
+/* ---- Dados do artigo (Idioma, Periódico, ...) em duas colunas ---- */
+body.rc-revista #article-metadata-root dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 32px;
+  margin: 28px 0 40px;
+  padding: 0;
+  border-top: 1px solid #e6dccf;
+}
+body.rc-revista #article-metadata-root dl > div { display: contents; }
+body.rc-revista #article-metadata-root dt,
+body.rc-revista #article-metadata-root dd {
+  margin: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid #efe6da;
+}
+body.rc-revista #article-metadata-root dt {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8B6F47;
+  align-self: center;
+}
+body.rc-revista #article-metadata-root dd {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 1.1rem;
+}
+@media (max-width: 560px) {
+  body.rc-revista #article-metadata-root dl { grid-template-columns: 1fr; }
+  body.rc-revista #article-metadata-root dt { border-bottom: 0; padding-bottom: 0; }
+  body.rc-revista #article-metadata-root dd { padding-top: 4px; }
+}
+
+/* ---- Títulos de seção (Resumo, Referências) ---- */
+body.rc-revista #article-abstract-root h2,
+body.rc-revista #article-references-root h2 {
+  font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  font-stretch: 80%;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
