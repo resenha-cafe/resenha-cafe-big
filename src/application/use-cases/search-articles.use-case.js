@@ -8,6 +8,7 @@
  */
 
 import { Article } from "../../domain/entities/article.js";
+import { matchesLanguage } from "../../utils/detect-language.js";
 // 📚 CORRIGIDO: ArticleCreated removido — não é usado diretamente.
 // O use case chama eventPublisher.articleCreated(), que internamente
 // cria o evento. Isso mantém o use case desacoplado das classes de evento.
@@ -58,6 +59,13 @@ export class SearchArticlesUseCase {
     if (language !== undefined) searchParams.language = language;
     if (openAccess) searchParams.openAccess = openAccess;
 
+    // Provedores rotulam o idioma de forma pouco confiável (resumos em vários idiomas):
+    // pedimos mais resultados e conferimos o idioma depois.
+    const providerParams = language
+      ? { ...searchParams, limit: Math.min(safeLimit * 2, 100) }
+      : searchParams;
+    const cacheParams = language ? { ...searchParams, langCheck: 1 } : searchParams;
+
     // ============================================================
     // 3. VERIFICA CACHE
     // ============================================================
@@ -67,7 +75,7 @@ export class SearchArticlesUseCase {
       try {
         const cacheKey = this.cache.generateKey("search", {
           query: sanitizedQuery,
-          ...searchParams,
+          ...cacheParams,
         });
 
         const cached = await this.cache.get(cacheKey);
@@ -109,7 +117,7 @@ export class SearchArticlesUseCase {
     try {
       const plan = await this.orchestrator.planSearch(
         sanitizedQuery,
-        searchParams
+        providerParams
       );
 
       this.logger.info("[SearchArticlesUseCase] Search plan", {
@@ -122,7 +130,7 @@ export class SearchArticlesUseCase {
       const searchResult = await this.orchestrator.executeSearch(
         plan,
         sanitizedQuery,
-        searchParams,
+        providerParams,
         { useCache: false }
       );
 
@@ -149,10 +157,13 @@ export class SearchArticlesUseCase {
     // ============================================================
     // 📚 CORRIGIDO: Verifica se já é Article antes de converter.
     // Evita criar novas instâncias desnecessariamente.
-    const articles = results.map(item => {
+    const normalized = results.map(item => {
       if (item instanceof Article) return item;
       return Article.fromPlainObject(item);
     });
+    const articles = language
+      ? normalized.filter(a => matchesLanguage(a, language)).slice(0, safeLimit)
+      : normalized;
 
     // ============================================================
     // 6. PUBLICA EVENTOS (com fallback silencioso)
@@ -179,7 +190,7 @@ export class SearchArticlesUseCase {
       try {
         const cacheKey = this.cache.generateKey("search", {
           query: sanitizedQuery,
-          ...searchParams,
+          ...cacheParams,
         });
 
         // 📚 Armazena toPlainObject() para economizar espaço

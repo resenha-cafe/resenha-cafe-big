@@ -27,8 +27,9 @@ export class ArticleMetadata {
     this._addItem('Periódico', this.article.journalName);
     this._addItem('Editora', this._extractName(this.article.publisher));
     this._addItem('Licença', this._extractName(this.article.license));
-    this._addItem('Acesso aberto', this.article.openAccess ? 'Sim' : 'Não');
-    this._addItem('Revisado por pares', this.article.peerReviewed ? 'Sim' : 'Não');
+    // Só afirmamos o que sabemos: false pode significar dado ausente.
+    this._addItem('Acesso aberto', this.article.openAccess === true ? 'Sim' : null);
+    this._addItem('Revisado por pares', this.article.peerReviewed === true ? 'Sim' : null);
     this._addItem('Citações', this.article.citations > 0 ? String(this.article.citations) : '0');
 
     this.root.appendChild(this.container);

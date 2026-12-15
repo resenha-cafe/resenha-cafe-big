@@ -330,3 +330,12 @@ body.rc-revista {
 .rc-passo-texto { font-family: var(--rc-display); font-size: 1.15rem; line-height: 1.5; color: var(--rc-suave); margin: 0; }
 
 .rc-colofao-link { display: inline-block; margin-top: 18px; }
+
+/* Busca: respiro entre o cabeçalho e o título */
+.revista-busca { padding-top: clamp(32px, 6vw, 64px); }
+
+/* Busca: respiro entre o cabeçalho e o título */
+.revista-busca { padding-top: clamp(32px, 6vw, 64px); }
+
+/* Busca: respiro entre o cabeçalho e o título */
+.revista-busca { padding-top: clamp(32px, 6vw, 64px); }
