@@ -1,6 +1,6 @@
 # Resenha & Café — Estado do projeto (handoff)
 
-> Atualizado em **10/12/2026 (noite)**. Escrito para retomar o trabalho em outro chat sem perder contexto.
+> Atualizado em **14/12/2026 (noite)**. Escrito para retomar o trabalho em outro chat sem perder contexto.
 > Tudo que está marcado com **(confirmar)** não foi verificado na conversa e precisa ser checado com `git status`, `git log` ou lendo o arquivo.
 
 ## Prompt sugerido para o novo chat
@@ -74,7 +74,7 @@ infrastructure/providers/     OpenAlex, CrossRef, SemanticScholar, EuropePMC, Sc
 infrastructure/repositories/  d1-project, d1-work, d1-project-work, d1-editorial
 core/                         container, orchestrator, planner, registry, resolver, ranker, cache,
                               abstract-fallback.js (completeAbstract: completa o resumo do registro escolhido)
-utils/                        openalex-abstract.js (reconstructAbstract: índice invertido -> texto), clean-html, ...
+utils/                        openalex-abstract.js (reconstructAbstract: índice invertido -> texto), abstract-label.js (stripAbstractLabel), clean-html, ...
 migrations/                   0001_init.sql, 0002_editorial.sql
 scripts/                      smoke-works.sh, smoke-project-works.sh, smoke-editorial.sh, seed-editorial.mjs, abnt-check.mjs
 tests/                        csl, cite-key, citation-text, article-reading, openalex-abstract, abstract-fallback
@@ -87,7 +87,7 @@ csl/                          abnt-ufrgs.csl (adotado, modificado), abnt-base.cs
 index.html                              redireciona para pages/revista.html
 pages/revista.html                      home da revista (ver seção 9)
 pages/busca.html                        página de resultados (commit c866be7)
-pages/artigo.html                       página de um artigo (AINDA no estilo antigo; ver seção 10)
+pages/artigo.html                       página de um artigo (estilo da revista desde `7e5926e`; CSS em `styles/pages/artigo-revista.css`)
 pages/podcast.html, quem-somos.html
 assets/resenha-cafe-logo.svg            logo (xícara); também é o favicon
 src/core/config.js                      API_BASE_URL automática (seção 13) + API_ENDPOINTS
@@ -166,7 +166,7 @@ Erros: 400 `INVALID_DOI`, 404 `ARTICLE_NOT_FOUND`, 422 `NO_ABSTRACT`. Cache por 
 
 ## 7. Testes
 
-- Worker (raiz): `npx vitest run`. `csl` (6), `cite-key` (3), `citation-text` (6), `article-reading` (7: cache, provedor na chave, `NO_ABSTRACT`, `ARTICLE_NOT_FOUND`, `INVALID_DOI`), `openalex-abstract` (5: reconstrução, posições inválidas, símbolos como `<`, mapper), `abstract-fallback` (4). **Total do Worker em 10/12: 8 arquivos, 63 testes passando.**
+- Worker (raiz): `npx vitest run`. `csl` (6), `cite-key` (3), `citation-text` (6), `article-reading` (7: cache, provedor na chave, `NO_ABSTRACT`, `ARTICLE_NOT_FOUND`, `INVALID_DOI`), `openalex-abstract` (5: reconstrução, posições inválidas, símbolos como `<`, mapper), `abstract-fallback` (4). `abstract-label` (7: rótulo RESUMO/ABSTRACT). **Total do Worker em 14/12: 9 arquivos, 70 testes passando.**
 - Frontend: `cd frontend && npx vitest run` → 20 arquivos, 75 testes passando no `c866be7`.
 - Smoke (com `wrangler dev`): `scripts/smoke-works.sh`, `smoke-project-works.sh` (dependem do estado do banco), `smoke-editorial.sh` (regras da 0002, limpa os próprios dados).
 - `node scripts/seed-editorial.mjs`: **edição de teste nº 1 (2026-W49)** com capa + 6 perguntas (ids `seed-*`, textos `[Texto de teste]`).
@@ -206,7 +206,7 @@ Home (`pages/revista.html`), ordem: cabeçalho compacto (☰ | marca "Resenha [x
 
 Entregue e testado: `citation-text.js`, `article-reading.use-case.js`, rotas `/api/reading/pill` e `/api/reading/full`, `reading.service.js`, `reading-block.js`, `reading-block.css`, `mock-ai.provider.js` (demonstração) e a ligação em `bootstrap.js`, `routes.js`, `article.page.js` e `artigo.html`. **(confirmar)** com `git show --stat 31f93b6` que todos os arquivos de ligação entraram no commit.
 
-### 10.2 Resumo dos artigos: corrigido em 10/12/2026 (commitado, `c2500a1`)
+### 10.2 Resumo dos artigos: corrigido em 14/12/2026 (commitado, `c2500a1`)
 
 **Problema:** a Leitura dependia do resumo e quase sempre dava `NO_ABSTRACT`. Medição: OpenAlex com **0 resumos em 17** resultados; Crossref com 3 de 3.
 
@@ -222,17 +222,31 @@ Entregue e testado: `citation-text.js`, `article-reading.use-case.js`, rotas `/a
 
 **Limites conhecidos:** nos cards da busca não há complemento entre providers (cada resultado vem de um só); artigos sem resumo em nenhum provider continuam com `NO_ABSTRACT`.
 
-### 10.3 Restyle da página do artigo (pendente)
+### 10.3 Restyle da página do artigo: concluído (`7e5926e`)
 
-`artigo.html` e `article.page.js` ainda usam o cabeçalho antigo (`components/header.js`, `#header-root`) e o visual antigo (barra marrom, fundo amarelo). Falta: `SiteHeader`, fundo branco, tipografia da revista (Archivo/EB Garamond) e link "← Voltar à busca". **Cuidado:** uma tentativa anterior (10/12) quebrou 6 testes de `frontend/tests/unit/pages/article.page.test.js` ao trocar o cabeçalho; **ler esse teste antes de mexer** (`sed -n '1,80p'`). Removeu-se também o script de depuração do `artigo.html` que trocava a página inteira por uma caixa vermelha (estava fora do `<head>`); decidir se fica fora.
+`artigo.html` usa `body.rc-revista`, `SiteHeader` (mesmo `#header-root`), fundo branco, fontes da revista e o link "← Voltar à busca". CSS novo em `frontend/styles/pages/artigo-revista.css`. Os 6 testes de `article.page.test.js` só exigem os ids (`#header-root`, `#footer-root`, as 4 seções do artigo, loading/error/empty); não mexer nesses ids. O script de depuração que apagava a página foi removido de vez. Stash antigo descartado.
 
-### 10.4 Depois
+Correções feitas em 14/12/2026 depois do teste visual no navegador (commitadas logo após `7e5926e`):
+- Lookup por DOI com providers em paralelo (`Promise.all`; antes eram sequenciais e os tempos somavam), mantendo a ordem dos resultados.
+- `src/utils/abstract-label.js` (`stripAbstractLabel`) tira "RESUMO"/"ABSTRACT" do começo do resumo; usado no mapper para todos os providers.
+- Loading, erro e vazio movidos para o topo da página; metadados (Idioma, Periódico, ...) em duas colunas.
+
+**Falta confirmar no navegador** (recarregando sem cache) e medir o tempo: `time curl -s "http://localhost:8787/article?doi=10.1590/s0034-759020200603" > /dev/null` (se passar de ~5 s, o gargalo é um provider lento: pôr limite de tempo por provider).
+
+### 10.4 Pendências visuais e da busca (a fazer)
+
+1. **"Acesso aberto: Não" e "Revisado por pares: Não" aparecem como fato, mas são dado ausente** (o mapper do OpenAlex usa `?? false`). Esconder a linha quando o dado for desconhecido; ver `frontend/src/components/article/article-metadata.js`. A SciELO é acesso aberto, então "Não" estava errado.
+2. Na busca, o título "O que você quer entender?" encosta no cabeçalho (falta espaço em cima).
+3. **Filtro de idioma da busca não está filtrando** (a investigar: o parâmetro `language` chega ao adapter do OpenAlex?).
+4. **Fotos do Met Museum nos cards da home** (domínio público, só obras com `isPublicDomain: true`): ver `frontend/src/components/revista/edition-view.js`, perguntas da edição de teste e colunas de imagem da migration 0002 (`image_key`, `alt`, crédito obrigatório). Plano: script lista 4 a 5 candidatas por pergunta, o usuário escolhe, baixa só as escolhidas com legenda e crédito, fallback no gradiente atual, hover discreto (zoom leve, entrada ao rolar, respeitando `prefers-reduced-motion`). O download precisa rodar no Codespaces.
+
+### 10.5 Depois
 
 Conferir visualmente `busca.html` (print) e `revista.html`; `pergunta.html` com botão "usar no meu TCC" (seção 11).
 
 ## 11. Pendências e roadmap
 
-1. Seção 10: restyle da página do artigo (10.3).
+1. Seção 10: pendências visuais e da busca (10.4), em especial as fotos do Met nos cards.
 2. **Medir interesse antes da IA real:** botão "Gerar leitura completa" registrando cliques/lista de espera; conversar com 5 a 10 estudantes sobre o que pagariam.
 3. **IA real** no lugar do `MockAIProvider` (pílula e leitura): declarar a base (resumo × texto completo quando houver acesso aberto), criar o `CACHE_KV`, medir custo por DOI. Pipeline semanal da revista (rascunho → `ai_draft_json`), medir a taxa de correção (rascunho × revisado) antes de aliviar a revisão; `summary_claims` para conferir afirmações.
 4. **`pages/pergunta.html`**: resenha em 4 parágrafos corridos, evidências com referência ABNT e botão **"usar no meu TCC"** (copia a obra editorial para a biblioteca com `origin_question_id`).
@@ -255,7 +269,7 @@ Conferir visualmente `busca.html` (print) e `revista.html`; `pergunta.html` com 
 - Duas gerações simultâneas do mesmo DOI não são deduplicadas (ambas chamam a IA antes do cache).
 - Smoke tests antigos dependem do estado do banco; o de obra manual cria um Severino duplicado a cada rodada.
 - `about.page.js` vazio (sobra).
-- **Cache de DOI antigo:** artigos consultados antes da correção do resumo podem estar em cache com `abstract: null` até o cache expirar; reiniciar o `wrangler dev` limpa o local, e em produção **(confirmar o TTL de `article:doi`)**.
+- **Cache:** sem `CACHE_KV` o cache é só de memória do Worker; as gravações de artigo usam o TTL padrão de `search` (1800 s = 30 min), não o de `article` (7 dias). Sem risco de resumo antigo preso. Ao criar o KV (antes da IA real), passar `ttl` explícito.
 - **Merge só no fallback:** o `executeDoiLookup` ainda escolhe um registro e só completa o `abstract`; os outros campos (ex.: `journal`, `citations`) não são combinados entre providers. O `manualMerge` do resolver existe e poderia ser usado.
 - **Cards da busca sem complemento de resumo:** se o provider do resultado não tiver resumo, o card fica sem ele; a Leitura então depende do lookup por DOI.
 - Resumos de alguns editores (ex.: Nature) não existem em nenhum provider aberto; considerar fonte de texto completo em acesso aberto no futuro (item 3 do roadmap).
@@ -291,7 +305,7 @@ python3 -m http.server 5500 -d frontend     # abrir a porta 5500 em /pages/revis
 
 **Qual API o frontend usa** (`frontend/src/core/config.js`): em `localhost` usa `http://localhost:8787`; no Codespaces troca a porta da URL por `8787`; em outros lugares usa produção (`resenha-cafe-search.wy30032000.workers.dev`, que **não tem** as rotas novas ainda). Forçar com `?api=<url>`; `?api=prod` volta ao padrão. Nos testes do Vitest usa sempre produção.
 
-**Git:** branch `feat/api-projects-works`. Commits: `c866be7` busca em página própria e SiteHeader; `dc01a54` homepage editorial com logo; `223527f` rotas públicas da revista + seed; `64529b2` migration 0002; `d0d319f` HANDOFF da validação ABNT. Depois: `31f93b6` Leitura Multi-IA v1; `a254280` HANDOFF; `c2500a1` correção do resumo; `1da43d9` HANDOFF atualizado. **Não commitado:** restyle do artigo (10.3) **(confirmar com `git status` e `git stash list`)**.
+**Git:** branch `feat/api-projects-works`. Commits: `c866be7` busca em página própria e SiteHeader; `dc01a54` homepage editorial com logo; `223527f` rotas públicas da revista + seed; `64529b2` migration 0002; `d0d319f` HANDOFF da validação ABNT. Depois: `31f93b6` Leitura Multi-IA v1; `a254280` HANDOFF; `c2500a1` correção do resumo; `1da43d9` e `4541ebd` HANDOFF; `7e5926e` restyle do artigo; depois dele, o commit de providers em paralelo, rótulo RESUMO e metadados em colunas. Em dúvida, `git log --oneline -8`.
 
 ## 14. Dicas de colaboração (para o próximo chat)
 
@@ -300,6 +314,7 @@ python3 -m http.server 5500 -d frontend     # abrir a porta 5500 em /pages/revis
 - Nunca usar marcadores como `<ID>` ou `<DB>` dentro de comandos: o bash interpreta como redirecionamento. Usar valores reais.
 - Cada etapa é testada com `curl` ou script e o resultado é colado de volta no chat; para a interface, mando prints.
 - Rodar tudo com `npx wrangler ...` (não está instalado globalmente).
+- Ao colar comandos longos no terminal, usar o botão de copiar do bloco de código; comandos digitados ou copiados de print vieram com erros de letra.
 - Ao procurar código com `grep`, usar `-i` e variações de caixa: o método dos providers é `getByDOI` (não `getByDoi`), e uma busca sem `-i` deu falso negativo em 10/12.
 - Arquivos baixados do chat: arrastar para a **raiz** do projeto no explorador do Codespaces e conferir com `ls HANDOFF.md` (já caiu dentro de `scripts/` uma vez).
 - O limite de uso do chat pode acabar sem aviso: pedir o HANDOFF atualizado a cada marco (funcionalidade pronta ou commit importante).
