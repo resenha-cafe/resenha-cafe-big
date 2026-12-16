@@ -371,3 +371,54 @@ body.rc-revista {
     }
   }
 }
+
+/* ---------- Passo 1: lupa, cabeçalho sem quebra, voltar ao topo, grifo ---------- */
+.rc-esquerda { justify-self: start; display: flex; align-items: center; gap: 2px; }
+.rc-lupa { display: grid; place-items: center; width: 40px; height: 40px; color: var(--rc-tinta); }
+.rc-lupa:hover { color: var(--rc-cafe); }
+
+.rc-acoes a { white-space: nowrap; }
+@media (max-width: 900px) { .rc-acao-secundaria { display: none; } }
+
+.rc-voltar-topo {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+  width: 44px;
+  height: 44px;
+  background: var(--rc-papel);
+  color: var(--rc-cafe);
+  border: 1px solid var(--rc-cafe);
+  font: 600 1.1rem var(--rc-mono);
+  cursor: pointer;
+}
+.rc-voltar-topo[hidden] { display: none; }
+.rc-voltar-topo:hover { background: var(--rc-cafe); color: var(--rc-papel); }
+
+/* Grifo no título (referência: Curbed). Vale no mouse, no toque e no foco do teclado. */
+body.rc-revista { --rc-grifo: rgba(212, 165, 116, 0.55); }
+.rc-lead-titulo,
+.rc-item-titulo,
+.rc-card-titulo {
+  background-image: linear-gradient(var(--rc-grifo), var(--rc-grifo));
+  background-repeat: no-repeat;
+  background-position: 0 94%;
+  background-size: 0% 0.4em;
+  transition: background-size 0.3s ease;
+}
+.rc-lead-link:hover .rc-lead-titulo,
+.rc-lead-link:focus-visible .rc-lead-titulo,
+.rc-lead-link:active .rc-lead-titulo,
+.rc-item-link:hover .rc-item-titulo,
+.rc-item-link:focus-visible .rc-item-titulo,
+.rc-item-link:active .rc-item-titulo,
+.rc-card-link:hover .rc-card-titulo,
+.rc-card-link:focus-visible .rc-card-titulo,
+.rc-card-link:active .rc-card-titulo {
+  background-size: 100% 0.4em;
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc-lead-titulo, .rc-item-titulo, .rc-card-titulo { transition: none; }
+}

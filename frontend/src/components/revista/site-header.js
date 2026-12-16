@@ -48,6 +48,8 @@ export class SiteHeader {
     this.root = root;
     this.header = null;
     this._onKeydown = null;
+    this._topButton = null;
+    this._onScroll = null;
   }
 
   mount() {
@@ -69,6 +71,30 @@ export class SiteHeader {
       },
       [el('span'), el('span'), el('span')]
     );
+
+    // Lupa discreta: a busca existe, mas não é a protagonista.
+    const lupa = el('a', {
+      className: 'rc-lupa',
+      attrs: { href: '/pages/busca.html', 'aria-label': 'Buscar artigos' },
+    });
+    const svgNs = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNs, 'svg');
+    for (const [name, value] of Object.entries({
+      viewBox: '0 0 24 24', width: '20', height: '20', fill: 'none', stroke: 'currentColor',
+      'stroke-width': '2', 'stroke-linecap': 'round', 'aria-hidden': 'true', focusable: 'false',
+    })) svg.setAttribute(name, value);
+    const circulo = document.createElementNS(svgNs, 'circle');
+    circulo.setAttribute('cx', '10.5');
+    circulo.setAttribute('cy', '10.5');
+    circulo.setAttribute('r', '6.5');
+    const cabo = document.createElementNS(svgNs, 'line');
+    cabo.setAttribute('x1', '15.5');
+    cabo.setAttribute('y1', '15.5');
+    cabo.setAttribute('x2', '21');
+    cabo.setAttribute('y2', '21');
+    svg.appendChild(circulo);
+    svg.appendChild(cabo);
+    lupa.appendChild(svg);
 
     const brand = el(
       'a',
@@ -122,8 +148,24 @@ export class SiteHeader {
     };
     document.addEventListener('keydown', this._onKeydown);
 
+    // Botão de voltar ao topo: aparece depois de rolar a página.
+    this._topButton = el('button', {
+      className: 'rc-voltar-topo',
+      text: '↑',
+      attrs: { type: 'button', 'aria-label': 'Voltar ao topo', hidden: '' },
+    });
+    this._onScroll = () => {
+      this._topButton.hidden = window.scrollY < 600;
+    };
+    this._topButton.addEventListener('click', () => {
+      const calmo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: calmo ? 'auto' : 'smooth' });
+    });
+    window.addEventListener('scroll', this._onScroll, { passive: true });
+    document.body.appendChild(this._topButton);
+
     this.header = el('header', { className: 'rc-cabecalho' }, [
-      el('div', { className: 'rc-topo' }, [menuButton, brand, actions]),
+      el('div', { className: 'rc-topo' }, [el('div', { className: 'rc-esquerda' }, [menuButton, lupa]), brand, actions]),
       menu,
     ]);
     this.root.appendChild(this.header);
@@ -133,6 +175,14 @@ export class SiteHeader {
     if (this._onKeydown) {
       document.removeEventListener('keydown', this._onKeydown);
       this._onKeydown = null;
+    }
+    if (this._onScroll) {
+      window.removeEventListener('scroll', this._onScroll);
+      this._onScroll = null;
+    }
+    if (this._topButton) {
+      this._topButton.remove();
+      this._topButton = null;
     }
     if (this.header) {
       this.header.remove();
