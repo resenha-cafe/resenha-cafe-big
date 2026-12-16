@@ -1,11 +1,11 @@
 # Resenha & Café — Estado do projeto (handoff)
 
-> Atualizado em **15/12/2026 (10h10)**. Escrito para retomar o trabalho em outro chat sem perder contexto.
+> Atualizado em **15/12/2026 (noite)**. Escrito para retomar o trabalho em outro chat sem perder contexto.
 > Tudo que está marcado com **(confirmar)** não foi verificado na conversa e precisa ser checado com `git status`, `git log` ou lendo o arquivo.
 
 ## Prompt sugerido para o novo chat
 
-> Estou desenvolvendo a plataforma Resenha & Café. Anexei o HANDOFF.md com o estado atual. Continue a partir da seção 10.5 ("Depois") e da pendência de imagens definitivas da 10.4, começando pelo que está marcado como **(confirmar)**. Trabalho no GitHub Codespaces e prefiro receber comandos prontos para o terminal (scripts, heredocs). Eu colo os resultados de volta. Responda em português. Antes de escrever em qualquer arquivo que já exista, confira com `git status` e `ls`.
+> Estou desenvolvendo a plataforma Resenha & Café. Anexei o HANDOFF.md com o estado atual. Continue a partir da seção 10.6 (direção visual e pendências do passo 1), começando pelo que está marcado como **(confirmar)**.4, começando pelo que está marcado como **(confirmar)**. Trabalho no GitHub Codespaces e prefiro receber comandos prontos para o terminal (scripts, heredocs). Eu colo os resultados de volta. Responda em português. Antes de escrever em qualquer arquivo que já exista, confira com `git status` e `ls`.
 
 ---
 
@@ -252,6 +252,29 @@ Correções feitas em 14/12/2026 depois do teste visual no navegador (commitadas
 
 Conferir visualmente `busca.html` (print) e `revista.html`; `pergunta.html` com botão "usar no meu TCC" (seção 11).
 
+### 10.6 Direção visual e passo 1 (15/12/2026)
+
+**Referências** (PDF `Inspirações_pro_site.pdf`, não está no repo): The Cut (quadros pretos, palavra gigante separando temas), The New Republic (lupa discreta, citação em destaque), The Strategist (campo de busca no topo), Vulture e Grub Street (títulos pesados), Curbed (grifo no hover), NYT "Latest Shows" e Amarello (podcast), Highsnobiety (cabeçalho fixo). **Regra:** pegar as mecânicas, não a paleta nem os desenhos: paleta do café com um único realce (grifo caramelo), linhas finas, cantos retos (exceção: o campo de busca arredondado), fugir da estética de IA. Não copiar logos, fontes licenciadas nem ilustrações.
+
+**Decisões:**
+- Menu: Revista · Ferramenta · Podcast · Quem somos. **Podcast vira uma seção da home** (ainda não existe; o link do cabeçalho ainda aponta para `podcast.html`, trocar por âncora quando a seção existir).
+- **Uma só porta de busca:** o campo da faixa abaixo da marca (`rc-faixa-busca`, parâmetro `q`, envia para `/pages/busca.html`). Sem lupa duplicada no cabeçalho (removida). A faixa não aparece na própria página de busca.
+
+**Feito:**
+- `dd05aca` Passo 1: grifo caramelo no hover/toque/foco dos títulos, botão "↑" voltar ao topo, formulário e cartões da busca com cantos retos e botão café, cabeçalho sem quebra de linha (`white-space: nowrap`; "Podcast" e "Quem somos" somem abaixo de 900 px; ficam no menu ☰).
+- **Sem commit ainda (confirmar com `git status`):** faixa de busca no topo e remoção da lupa (`site-header.js`, `revista-edicao.css`, `tests/unit/components/site-header.test.js`) e `scripts/serve-frontend.py` (servidor do site sem cache). Frontend: 21 arquivos, 81 testes passando.
+
+**Pendente, nesta ordem:**
+1. **Remover a seção "04 / Busca" da home** (duplica a busca do topo; ainda tem o formulário antigo com botão azul). Ver antes `frontend/pages/revista.html`, `frontend/src/pages/revista.page.js` e os testes da home (podem esperar `#search-form-root`). Decidir se o item "Buscar" do menu ☰ fica (sugestão: fica).
+2. Trocar a frase da faixa ("Curiosidade primeiro, evidências depois." repete o subtítulo da seção 01) por algo funcional, ex.: "Busque nos estudos".
+3. **`pergunta.html` não existe:** os cards e o "Continuar lendo" da home dão 404. Fazer a versão mínima (imagem, título, 4 parágrafos, evidências; `GET /api/questions/:slug`) antes de mostrar o site a alguém.
+4. **Passo 2 (home):** palavra gigante por tema separando as seções, quadros pretos de texto para as 3 perguntas laterais, foto do Met no destaque (ver 10.4, imagens definitivas).
+5. **Passo 3 (podcast na home):** citação em destaque, último episódio com foto grande, carrossel de episódios. Decidir onde ficam os dados (JSON simples ou banco). Começar com imagem e botão play, não vídeo em loop; embeds de YouTube/Spotify trazem cookies de terceiros (LGPD).
+6. Logo: só depois, testando variações do wordmark.
+7. Menores: emoji 📄 do estado vazio (`components/ui/empty-state.js`), `styles/components/article-card.css` (título em caixa-alta), `.search-form` ainda usa variáveis antigas fora do escopo `body.rc-revista`.
+
+**Ambiente (aprendido hoje):** são 3 terminais, cada um ocupado por um processo: `npx wrangler dev` (API, 8787), `python3 scripts/serve-frontend.py` (site sem cache, 5500) e um livre. "Não foi possível carregar a edição / Load failed" quer dizer API parada (`curl http://localhost:8787/health` deve dar 200). Se a 5500 estiver ocupada: `fuser 5500/tcp` e `kill -9 <PID>`. O Safari do iPad guarda CSS/JS: testar em aba privada. Abrir a 8787 no navegador não prova nada (a API não tem rota `/`).
+
 ## 11. Pendências e roadmap
 
 1. Seção 10: pendências visuais e da busca (10.4), em especial as fotos do Met nos cards.
@@ -326,4 +349,5 @@ python3 -m http.server 5500 -d frontend     # abrir a porta 5500 em /pages/revis
 - Ao procurar código com `grep`, usar `-i` e variações de caixa: o método dos providers é `getByDOI` (não `getByDoi`), e uma busca sem `-i` deu falso negativo em 10/12.
 - Arquivos baixados do chat: arrastar para a **raiz** do projeto no explorador do Codespaces e conferir com `ls HANDOFF.md` (já caiu dentro de `scripts/` uma vez).
 - `wrangler dev` e `.dev.vars`: a variável só vale após reiniciar o servidor; reiniciar também pode devolver a porta 8787 a "privada" no Codespaces (`gh codespace ports visibility 8787:public -c "$CODESPACE_NAME"`).
+- Testar sempre em aba privada do Safari ou com `python3 scripts/serve-frontend.py` (sem cache); mandar print da tela quando o problema for visual.
 - O limite de uso do chat pode acabar sem aviso: pedir o HANDOFF atualizado a cada marco (funcionalidade pronta ou commit importante).
