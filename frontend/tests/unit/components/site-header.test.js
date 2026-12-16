@@ -35,3 +35,37 @@ describe('SiteHeader', () => {
     expect(document.querySelectorAll('.rc-voltar-topo').length).toBe(1);
   });
 });
+
+
+describe('SiteHeader: faixa de busca', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="header-root"></div>';
+    window.history.replaceState({}, '', '/pages/revista.html');
+  });
+
+  it('mostra o campo de busca enviando para a página de busca', () => {
+    const root = document.getElementById('header-root');
+    new SiteHeader({ root }).mount();
+    const form = root.querySelector('form.rc-busca-form');
+    expect(form).not.toBeNull();
+    expect(form.getAttribute('role')).toBe('search');
+    expect(form.getAttribute('action')).toBe('/pages/busca.html');
+    expect(root.querySelector('.rc-busca-campo').getAttribute('name')).toBe('q');
+  });
+
+  it('não mostra a faixa na própria página de busca', () => {
+    window.history.replaceState({}, '', '/pages/busca.html');
+    const root = document.getElementById('header-root');
+    new SiteHeader({ root }).mount();
+    expect(root.querySelector('.rc-faixa-busca')).toBeNull();
+    window.history.replaceState({}, '', '/pages/revista.html');
+  });
+
+  it('remove a faixa ao destruir', () => {
+    const root = document.getElementById('header-root');
+    const header = new SiteHeader({ root });
+    header.mount();
+    header.destroy();
+    expect(root.querySelector('.rc-faixa-busca')).toBeNull();
+  });
+});

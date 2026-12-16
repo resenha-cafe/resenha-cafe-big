@@ -50,6 +50,7 @@ export class SiteHeader {
     this._onKeydown = null;
     this._topButton = null;
     this._onScroll = null;
+    this.faixa = null;
   }
 
   mount() {
@@ -164,11 +165,52 @@ export class SiteHeader {
     window.addEventListener('scroll', this._onScroll, { passive: true });
     document.body.appendChild(this._topButton);
 
+    // Faixa de busca no topo (referência: The Strategist): discreta, não compete com a revista.
+    const emBusca = /\/busca\.html$/.test(window.location.pathname);
+    if (!emBusca) {
+      const campo = el('input', {
+        className: 'rc-busca-campo',
+        attrs: {
+          type: 'search',
+          name: 'q',
+          placeholder: 'Procure por “home office”…',
+          'aria-label': 'Buscar artigos científicos',
+          autocomplete: 'off',
+          enterkeyhint: 'search',
+        },
+      });
+      const botao = el('button', {
+        className: 'rc-busca-botao',
+        attrs: { type: 'submit', 'aria-label': 'Buscar' },
+      });
+      const icone = svg.cloneNode(true);
+      icone.setAttribute('width', '18');
+      icone.setAttribute('height', '18');
+      botao.appendChild(icone);
+      const form = el(
+        'form',
+        { className: 'rc-busca-form', attrs: { role: 'search', action: '/pages/busca.html', method: 'get' } },
+        [campo, botao]
+      );
+      this.faixa = el('div', { className: 'rc-faixa-busca' }, [
+        el('p', { className: 'rc-faixa-busca-lema', text: 'Curiosidade primeiro, evidências depois.' }),
+        form,
+      ]);
+      // A lupa do cabeçalho leva ao campo (sobe ao topo e foca).
+      lupa.addEventListener('click', (event) => {
+        event.preventDefault();
+        const calmo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: calmo ? 'auto' : 'smooth' });
+        campo.focus({ preventScroll: true });
+      });
+    }
+
     this.header = el('header', { className: 'rc-cabecalho' }, [
       el('div', { className: 'rc-topo' }, [el('div', { className: 'rc-esquerda' }, [menuButton, lupa]), brand, actions]),
       menu,
     ]);
     this.root.appendChild(this.header);
+    if (this.faixa) this.root.appendChild(this.faixa);
   }
 
   destroy() {
@@ -183,6 +225,10 @@ export class SiteHeader {
     if (this._topButton) {
       this._topButton.remove();
       this._topButton = null;
+    }
+    if (this.faixa) {
+      this.faixa.remove();
+      this.faixa = null;
     }
     if (this.header) {
       this.header.remove();

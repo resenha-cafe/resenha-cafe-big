@@ -422,3 +422,63 @@ body.rc-revista { --rc-grifo: rgba(212, 165, 116, 0.55); }
 @media (prefers-reduced-motion: reduce) {
   .rc-lead-titulo, .rc-item-titulo, .rc-card-titulo { transition: none; }
 }
+
+/* ---------- Faixa de busca no topo (referência: The Strategist) ---------- */
+.rc-faixa-busca {
+  display: grid;
+  grid-template-columns: 1fr minmax(260px, 420px);
+  align-items: center;
+  gap: 24px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14px 16px;
+  border-bottom: 1px dotted #c9baa6;
+}
+.rc-faixa-busca-lema {
+  margin: 0;
+  font-family: var(--rc-display);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--rc-suave);
+}
+.rc-busca-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 18px;
+  border: 1px solid #c9baa6;
+  border-radius: 999px;
+  background: var(--rc-papel);
+}
+.rc-busca-form:focus-within { border-color: var(--rc-cafe); }
+.rc-busca-campo {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  font-family: var(--rc-display);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--rc-tinta);
+}
+.rc-busca-campo::placeholder { color: var(--rc-suave); }
+.rc-busca-botao {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--rc-cafe);
+  color: var(--rc-papel);
+  cursor: pointer;
+}
+.rc-busca-botao:hover { background: #3b2415; }
+@media (max-width: 700px) {
+  .rc-faixa-busca { grid-template-columns: 1fr; }
+  .rc-faixa-busca-lema { display: none; }
+}
