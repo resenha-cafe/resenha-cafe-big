@@ -339,3 +339,35 @@ body.rc-revista {
 
 /* Busca: respiro entre o cabeçalho e o título */
 .revista-busca { padding-top: clamp(32px, 6vw, 64px); }
+
+/* ---- Imagens da revista: recorte, hover e entrada ao rolar ---- */
+.rc-figura--capa img,
+.rc-figura--card img { object-position: 50% 35%; }
+
+.rc-figura--capa,
+.rc-figura--card { overflow: hidden; }
+.rc-figura--capa .rc-credito,
+.rc-figura--card .rc-credito { position: relative; background: #fff; margin-top: 0; padding-top: 4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rc-figura--capa img,
+  .rc-figura--card img { transition: transform 0.7s cubic-bezier(0.2, 0.6, 0.2, 1); }
+
+  @media (hover: hover) {
+    .rc-card-link:hover .rc-figura--card img,
+    .rc-figura--capa:hover img { transform: scale(1.04); }
+  }
+
+  @supports (animation-timeline: view()) {
+    @keyframes rc-entra {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .rc-card,
+    .rc-figura--capa {
+      animation: rc-entra linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
