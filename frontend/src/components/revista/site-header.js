@@ -188,7 +188,7 @@ export class SiteHeader {
         [campo, botao]
       );
       this.faixa = el('div', { className: 'rc-faixa-busca' }, [
-        el('p', { className: 'rc-faixa-busca-lema', text: 'Curiosidade primeiro, evidências depois.' }),
+        el('p', { className: 'rc-faixa-busca-lema', text: 'Busque nos estudos' }),
         form,
       ]);
     }
