@@ -373,9 +373,6 @@ body.rc-revista {
 }
 
 /* ---------- Passo 1: lupa, cabeçalho sem quebra, voltar ao topo, grifo ---------- */
-.rc-esquerda { justify-self: start; display: flex; align-items: center; gap: 2px; }
-.rc-lupa { display: grid; place-items: center; width: 40px; height: 40px; color: var(--rc-tinta); }
-.rc-lupa:hover { color: var(--rc-cafe); }
 
 .rc-acoes a { white-space: nowrap; }
 @media (max-width: 900px) { .rc-acao-secundaria { display: none; } }

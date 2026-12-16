@@ -9,12 +9,11 @@ describe('SiteHeader', () => {
     root = document.getElementById('header-root');
   });
 
-  it('mostra a lupa de busca apontando para a página de busca', () => {
+  it('tem uma só porta de busca: o campo da faixa, sem lupa duplicada no cabeçalho', () => {
+    window.history.replaceState({}, '', '/pages/revista.html');
     new SiteHeader({ root }).mount();
-    const lupa = root.querySelector('.rc-lupa');
-    expect(lupa).not.toBeNull();
-    expect(lupa.getAttribute('href')).toBe('/pages/busca.html');
-    expect(lupa.getAttribute('aria-label')).toBe('Buscar artigos');
+    expect(root.querySelector('.rc-lupa')).toBeNull();
+    expect(root.querySelectorAll('form[role="search"]').length).toBe(1);
   });
 
   it('cria o botão de voltar ao topo escondido e o remove ao destruir', () => {

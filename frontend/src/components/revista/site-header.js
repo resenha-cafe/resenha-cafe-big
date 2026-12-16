@@ -73,11 +73,7 @@ export class SiteHeader {
       [el('span'), el('span'), el('span')]
     );
 
-    // Lupa discreta: a busca existe, mas não é a protagonista.
-    const lupa = el('a', {
-      className: 'rc-lupa',
-      attrs: { href: '/pages/busca.html', 'aria-label': 'Buscar artigos' },
-    });
+    // Ícone da lupa: usado só no botão do campo de busca (uma única porta de busca).
     const svgNs = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(svgNs, 'svg');
     for (const [name, value] of Object.entries({
@@ -95,7 +91,6 @@ export class SiteHeader {
     cabo.setAttribute('y2', '21');
     svg.appendChild(circulo);
     svg.appendChild(cabo);
-    lupa.appendChild(svg);
 
     const brand = el(
       'a',
@@ -196,17 +191,10 @@ export class SiteHeader {
         el('p', { className: 'rc-faixa-busca-lema', text: 'Curiosidade primeiro, evidências depois.' }),
         form,
       ]);
-      // A lupa do cabeçalho leva ao campo (sobe ao topo e foca).
-      lupa.addEventListener('click', (event) => {
-        event.preventDefault();
-        const calmo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        window.scrollTo({ top: 0, behavior: calmo ? 'auto' : 'smooth' });
-        campo.focus({ preventScroll: true });
-      });
     }
 
     this.header = el('header', { className: 'rc-cabecalho' }, [
-      el('div', { className: 'rc-topo' }, [el('div', { className: 'rc-esquerda' }, [menuButton, lupa]), brand, actions]),
+      el('div', { className: 'rc-topo' }, [menuButton, brand, actions]),
       menu,
     ]);
     this.root.appendChild(this.header);
